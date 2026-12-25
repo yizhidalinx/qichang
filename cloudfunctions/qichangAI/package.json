@@ -1,0 +1,13 @@
+{
+  "name": "qichang-ai",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "4.0.2",
+    "@cloudbase/node-sdk": "3.17.2",
+    "mpg123-decoder": "1.0.3",
+    "sax": "1.4.1"
+  },
+  "overrides": { "sax": "1.4.1" }
+}

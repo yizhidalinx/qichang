@@ -1,0 +1,111 @@
+.campus.page {
+  min-height:100vh;
+  padding-top:14rpx;
+  padding-bottom:calc(68rpx + env(safe-area-inset-bottom));
+  word-break:break-all;
+}
+.campus .banner {
+  position:relative;
+  overflow:hidden;
+  padding:36rpx;
+  border-radius:34rpx;
+  min-height:202rpx;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.campus .banner::before {
+  content:"";
+  position:absolute;
+  top:-145rpx;
+  right:-100rpx;
+  width:410rpx;
+  height:410rpx;
+  border:2rpx solid rgba(255,255,255,.55);
+  border-radius:50%;
+  box-shadow:0 0 0 44rpx rgba(255,255,255,.16),0 0 0 90rpx rgba(255,255,255,.11);
+}
+.campus .art { position:absolute; right:6rpx; top:2%; width:272rpx; height:96%; }
+.campus .banner .title { font-size:46rpx; margin-bottom:11rpx; }
+.campus .banner .title,.campus .banner .sub { position:relative; width:380rpx; }
+.campus .banner .sub { font-size:25rpx; }
+.campus .tabs {
+  display:flex;
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:#f6f7fb;
+  padding:14rpx 0 19rpx;
+}
+.campus .tab {
+  position:relative;
+  flex:1;
+  font-size:29rpx;
+  color:#6c7892;
+  text-align:center;
+  line-height:78rpx;
+}
+.campus .chosen { color:#17223d; font-weight:700; }
+.campus .chosen::after {
+  content:"";
+  display:block;
+  height:7rpx;
+  width:44rpx;
+  border-radius:9rpx;
+  position:absolute;
+  bottom:0;
+  left:50%;
+  margin-left:-22rpx;
+}
+.campus .search { background:#fff; padding:0 22rpx; border-radius:22rpx; margin-bottom:20rpx; }
+.campus .search input { margin-left:16rpx; height:88rpx; }
+.campus .clear { margin-right:-16rpx; padding:18rpx; }
+.campus .heading { margin:28rpx 2rpx 20rpx; }
+.campus .muted { font-size:24rpx; color:#72809b; font-weight:400; }
+.campus .medium { font-size:32rpx; font-weight:650; line-height:1.4; }
+.campus .pill {
+  flex-shrink:0;
+  display:inline-flex;
+  border-radius:14rpx;
+  padding:5rpx 15rpx;
+  font-size:23rpx;
+  font-weight:550;
+  white-space:nowrap;
+}
+.campus .pill.quiet { color:#61718c; background:#f1f3f7; }
+.campus .pill.warning { color:#a65a12; background:#fff2dc; }
+.campus .pill.success { color:#097558; background:#e4f7ef; }
+.campus .card { margin-bottom:22rpx; padding:30rpx; }
+.campus .top { display:flex; align-items:flex-start; }
+.campus .top .pill { margin-left:14rpx; margin-top:3rpx; }
+.campus .detail-title { font-size:40rpx; font-weight:740; line-height:1.4; }
+.campus .info { display:flex; font-size:26rpx; color:#55627e; margin-top:14rpx; line-height:1.55; }
+.campus .info .tiny { margin:5rpx 12rpx 0 0; }
+.campus .info + .info { margin-top:8rpx; }
+.campus .divider { border-top:1rpx solid #e9eef6; padding-top:22rpx; margin-top:24rpx; }
+.campus .detail-text { font-size:28rpx; line-height:1.8; color:#485575; margin-top:18rpx; white-space:pre-wrap; }
+.campus .actions { display:flex; align-items:center; margin-top:24rpx; }
+.campus .actions button { flex:1; }
+.campus .actions button + button { margin-left:16rpx; }
+.campus button.mini { padding:12rpx 24rpx; font-size:26rpx; min-height:66rpx; border-radius:18rpx; }
+.campus button .ico { margin-right:10rpx; width:34rpx; height:34rpx; }
+.campus button.danger { color:#bc4032; background:#fff0ed; }
+.campus .blank { padding:58rpx 30rpx; text-align:center; }
+.campus .blank .sub { margin-top:12rpx; }
+.campus .blank button.mini { display:inline-flex; margin-top:24rpx; padding:16rpx 36rpx; }
+.campus .blank-icon { height:68rpx; width:68rpx; margin:0 auto 22rpx; }
+.campus .label { margin:28rpx 0 12rpx; font-weight:600; font-size:27rpx; }
+.campus .form .label:first-child { margin-top:0; }
+.campus .form textarea.field { height:190rpx; line-height:1.65; }
+.campus .form .muted { margin-top:12rpx; }
+.campus .columns { display:flex; }
+.campus .columns .flex1 + .flex1 { margin-left:18rpx; }
+.campus .inline { display:flex; justify-content:space-between; align-items:center; }
+.campus .notice { color:#95531b; background:#fff4e5; font-size:25rpx; padding:21rpx 24rpx; margin-bottom:20rpx; border-radius:20rpx; line-height:1.6; }
+.campus .hint { margin-top:20rpx; color:#65738e; font-size:25rpx; line-height:1.6; }
+.campus .choice { display:flex; margin:0 0 22rpx; flex-wrap:wrap; }
+.campus .choice text { font-size:25rpx; color:#63708b; padding:12rpx 22rpx; margin-right:10rpx; border-radius:25rpx; }
+.campus .choice .selected { font-weight:600; }
+.campus .metric { flex:1; text-align:center; }
+.campus .metric + .metric { border-left:1rpx solid #e7ebf4; }
+.campus .digit { font-size:39rpx; font-weight:700; line-height:1.35; }

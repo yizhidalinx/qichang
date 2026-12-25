@@ -1,0 +1,2 @@
+@import "../common.wxss";
+.l-tabs .l-chip{padding:16rpx 0}.subject{margin:18rpx 0 10rpx}.delete{padding:22rpx 6rpx 14rpx 34rpx}

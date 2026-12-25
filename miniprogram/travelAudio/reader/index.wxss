@@ -1,0 +1,9 @@
+page{background:#f7f6f0;color:#193f38;}
+.reader{padding:32rpx 42rpx calc(50rpx + env(safe-area-inset-bottom));}
+.between{color:#11695c;font-weight:600;font-size:26rpx;}
+.between button{background:#dfefe5;border-radius:50rpx;padding:13rpx 24rpx;}
+.headline{font-size:46rpx;font-weight:bold;margin:34rpx 0 10rpx;}
+.abstract{font-size:28rpx;color:#96512e;}
+.prose{font-size:32rpx;line-height:1.95;margin:38rpx 0;}
+.large{font-size:40rpx;}
+.return{background:#11695c;color:#fff;font-weight:600;text-align:center;border-radius:26rpx;padding:24rpx;}

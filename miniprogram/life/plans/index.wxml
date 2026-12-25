@@ -1,0 +1,11 @@
+<view class="life-shell l-form">
+ <view class="l-tabs"><view wx:for="{{tabs}}" wx:key="id" class="l-chip flex1 {{item.id===filter?'l-active':''}}" data-id="{{item.id}}" bindtap="filter">{{item.name}}</view></view>
+ <view wx:for="{{rows}}" wx:key="id" class="l-card" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+  <view class="between"><view class="l-note">{{item.meta}}</view><view class="l-label {{item.due?'l-red':''}}">{{item.due?'可以复盘了':item.label}}</view></view>
+  <view class="l-title subject">{{item.title}}</view>
+  <view class="l-note" wx:if="{{item.chosen!==item.title}}">已选 · {{item.chosen}}</view>
+  <view class="between"><view class="l-title l-blue">{{item.price}}</view><view class="delete" aria-label="删除计划" catchtap="remove" data-i="{{index}}"><image class="ico" src="../icons/del.png"/></view></view>
+ </view>
+ <view class="l-card l-empty" wx:if="{{!rows.length}}"><image src="../art/shop.png" mode="aspectFit"/>还没有这类计划<view class="l-note">算完到手价，可以保存报价或留到明天复盘</view></view>
+ <view class="l-bar"><button class="l-button" bindtap="add">＋ 新建比价</button></view>
+</view>

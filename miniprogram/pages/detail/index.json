@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "任务详情",
+  "usingComponents": { "prepare-editor": "/components/prepare-editor/index" },
+  "navigationBarBackgroundColor": "#f6f7fb",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f6f7fb"
+}

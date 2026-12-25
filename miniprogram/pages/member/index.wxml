@@ -1,0 +1,135 @@
+<view class="page membership">
+  <view class="between head">
+    <view class="row"><image src="/assets/logo.png"/>齐场会员</view>
+    <button class="link" bindtap="home">返回首页 ›</button>
+  </view>
+  <view wx:if="{{lab}}" class="sandbox">
+    <view class="between"><text>本机演示 · {{selected}}</text><button class="link leave" bindtap="toggleLab" disabled="{{busy}}">退出演示</button></view>
+    <view class="switcher"><button wx:for="{{roles}}" wx:key="id" class="role {{actor===item.id?'chosen':''}}" data-id="{{item.id}}" bindtap="role" disabled="{{busy}}">{{item.name}}</button></view>
+    <view class="simnote">演示数据独立保存，不扣款，不发送微信通知</view>
+  </view>
+  <view wx:if="{{!ready&&canLab&&!lab}}" class="level preview">
+    <view class="between"><view class="level-name">从一次参与开始</view><text class="badge">本机体验</text></view>
+    <view class="benefit"><text>校园活动签到</text><text>每场 +20</text></view>
+    <view class="benefit"><text>延边路线首次复盘</text><text>每条 +10</text></view>
+    <view class="benefit"><text>模拟月卡</text><text>成长 ×2</text></view>
+    <button class="enter launch" bindtap="toggleLab">进入本机演示 ›</button>
+    <view class="next center">可切换学生、主办方和管理员 · 不扣款</view>
+  </view>
+  <view wx:if="{{!ready}}" class="card">
+    <view class="section-title">{{error?'暂未连接会员服务':'正在加载会员资料'}}</view>
+    <view class="sub">{{error||'稍候即可查看你的成长和关注动态'}}</view>
+    <button wx:if="{{error}}" class="secondary" bindtap="retry" disabled="{{busy}}">重新连接</button>
+  </view>
+  <block wx:if="{{ready}}">
+    <view class="level">
+      <view class="between">
+        <view class="level-name">Lv.{{member.level}}　{{member.name}}</view>
+        <text class="badge">{{member.multiplier===2?'模拟月卡 · 2 倍':'普通成长'}}</text>
+      </view>
+      <view class="points"><text>{{member.score}}</text> 成长值</view>
+      <view class="track"><view style="width:{{member.progress}}%"></view></view>
+      <view class="between next"><text>{{member.next?'距离「'+member.nextName+'」还有 '+(member.next-member.score)+' 成长值':'已达最高等级'}}</text><text wx:if="{{member.next}}">{{member.score}} / {{member.next}}</text></view>
+    </view>
+    <view class="tabs">
+      <button wx:for="{{tabs}}" wx:key="id" class="tab {{item.id===tab?'current':''}}" bindtap="tab" data-tab="{{item.id}}">{{item.name}}<text wx:if="{{item.id==='feed'&&unread}}" class="count">{{unread}}</text></button>
+    </view>
+    <block wx:if="{{tab==='grow'}}">
+      <view class="card target" wx:if="{{stats}}">
+        <view class="between"><view class="strong">增长与留存</view><navigator class="link" url="/pages/campus-events/index?tab=manage">活动管理 ›</navigator></view>
+        <view class="sub">主办方关注 {{stats.followers}} 人 · 到场 {{stats.attendees}} 人 · 复参加 {{stats.repeat}} 人</view>
+        <view class="small">次日留存 {{stats.d1}}　 第 7 天 {{stats.d7}}</view>
+        <view class="line" wx:for="{{stats.rows}}" wx:key="id">
+          <view class="cut">{{item.title}}</view>
+          <view class="small">访问 {{item.viewed}} · 报名 {{item.submitted}} · 通过 {{item.approved}} · 到场 {{item.checked}}</view>
+        </view>
+        <view class="line" wx:for="{{stats.routes}}" wx:key="name">
+          <view class="cut">{{item.name}}</view>
+          <view class="small">路线访问 {{item.viewed}} · 关注 {{item.followed}}</view>
+        </view>
+      </view>
+      <view class="card pass">
+        <view class="between"><view class="strong">成长月卡</view><text class="tag">模拟 · 无真实交易</text></view>
+        <view class="sub">校园活动每场签到 +20，延边路线每条首次复盘 +10。月卡有效期内新获得的成长翻倍，分享和邀请不计分。</view>
+        <block wx:if="{{lab}}">
+          <block wx:if="{{member.multiplier===2}}">
+            <view class="strong until">{{member.until}} 到期 · 到期保留等级</view>
+            <view class="pair">
+              <button class="secondary expire" data-key="passExpire" bindtap="pass" disabled="{{busy}}">模拟到期</button>
+              <button class="secondary refund" data-key="passRefund" bindtap="pass" disabled="{{busy}}">模拟退款</button>
+            </view>
+          </block>
+          <block wx:else>
+            <view wx:if="{{member.pass}}" class="sub">{{member.pass.status==='expired'?'上期已到期，已得成长保留':'上期已退款，额外成长已扣回'}}</view>
+            <button class="primary activate" data-key="passStart" bindtap="pass" disabled="{{busy}}">模拟开通 30 天 · 2 倍成长</button>
+          </block>
+        </block>
+        <view class="sub" wx:else>仅在本机演示中可体验开通、到期与退款。</view>
+      </view>
+      <view class="qc-links">
+        <navigator url="/pages/campus-events/index">参加校园活动 ›</navigator>
+        <navigator url="/travel/group/index">开始延边之旅 ›</navigator>
+      </view>
+      <view class="card">
+        <view class="strong">我的成长记录</view>
+        <view class="sub" wx:if="{{!member.history.length}}">完成第一次签到或行程复盘，就能点亮这份记录。</view>
+        <view class="line between" wx:for="{{member.history}}" wx:key="key" data-type="{{item.type}}" data-id="{{item.id}}" bindtap="open">
+          <view class="flex1"><view class="cut">{{item.title}}</view>
+          <view class="small">{{item.time}} · {{item.type==='event'?'活动签到':'行程复盘'}}</view>
+          <view class="small" wx:if="{{item.bonus||item.refunded}}">{{item.refunded?'退款已撤销本期加速':'含月卡加速 +'+item.bonus}}</view></view>
+          <text class="plus">+{{item.points}}</text>
+        </view>
+      </view>
+    </block>
+    <block wx:elif="{{tab==='feed'}}">
+      <view class="card between target" wx:if="{{focus}}">
+        <view class="flex1"><view class="small">{{focus.type==='route'?'延边路线':'活动主办方'}}</view><view class="strong cut">{{focus.name}}</view></view>
+        <button class="pick" bindtap="follow" disabled="{{busy}}">{{focus.followed?'取消关注':'＋ 关注'}}</button>
+      </view>
+      <view class="card">
+        <view class="between"><view class="strong">最近动态</view><button wx:if="{{unread}}" class="link" bindtap="readAll">全部已读</button></view>
+        <view class="sub" wx:if="{{!feed.length}}">在活动或路线详情点关注，新活动和路线更新会出现在这里。</view>
+        <view class="line between" wx:for="{{feed}}" wx:key="id" bindtap="open" data-id="{{item.id}}" data-type="{{item.type}}" data-index="{{index}}">
+          <view class="flex1"><view class="cut">{{item.title}}</view><view class="small">{{item.subtitle}}</view></view>
+          <view class="tag" wx:if="{{!item.read}}">新动态</view><text wx:else>›</text>
+        </view>
+      </view>
+      <view class="card gap">
+        <view class="strong">下次也想参加</view>
+        <view class="line" wx:for="{{recommendations}}" wx:key="id" bindtap="open" data-type="event" data-id="{{item.id}}">
+          <view class="cut">{{item.title}}</view><view class="small">{{item.subtitle}}</view>
+        </view>
+        <view class="sub" wx:if="{{!recommendations.length}}">暂时没有其他可报名活动</view>
+      </view>
+      <view class="qc-links"><navigator url="/pages/campus-events/index">找活动 ›</navigator><navigator url="/travel/routes/index">选路线 ›</navigator></view>
+      <view class="card">
+        <view class="strong">管理关注 · {{follows.length}}</view>
+        <view class="sub">关注只更新站内动态。想接收微信提醒，需在活动报名通过后单独订阅。</view>
+        <view class="line between" wx:for="{{follows}}" wx:key="id">
+          <view class="flex1 cut">{{item.name}}</view>
+          <button class="link" data-index="{{index}}" bindtap="follow">取消关注</button>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="card">
+        <view class="strong">校园小队</view>
+        <view class="sub" wx:if="{{!teams.length}}">先独立报名，再从活动详情发起或加入小队。</view>
+        <view class="line" wx:for="{{teams}}" wx:key="id" bindtap="open" data-id="{{item.id}}" data-type="team">
+          <view class="cut">{{item.name}}</view><view class="small">{{item.detail}} ›</view>
+        </view>
+        <navigator class="link more" url="/pages/campus-events/index?tab=mine">我的报名与纪念卡 ›</navigator>
+      </view>
+      <view class="card gap">
+        <view class="strong">延边同行</view>
+        <view class="sub" wx:if="{{!trips.length}}">跟朋友约定集合站，或独自走完一条路线。</view>
+        <view class="line" wx:for="{{trips}}" wx:key="id" bindtap="open" data-id="{{item.id}}" data-type="trip">
+          <view class="cut">{{item.name}}</view><view class="small">{{item.detail}} ›</view>
+        </view>
+        <navigator class="link more" url="/travel/group/index">选择路线或输入口令 ›</navigator>
+      </view>
+    </block>
+  </block>
+  <button wx:if="{{canLab&&!lab&&ready}}" class="secondary launch" bindtap="toggleLab">进入本机演示</button>
+  <view wx:if="{{canLab&&!lab&&ready}}" class="small center">切换学生与管理员，试用模拟月卡和多人组队</view>
+</view>

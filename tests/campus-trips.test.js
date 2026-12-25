@@ -1,0 +1,123 @@
+'use strict'
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const engine=require('../miniprogram/core/campus-engine')
+const {routes}=require('../miniprogram/core/yanbian-lite')
+const day=86400000,now=Date.UTC(2026,11,25)
+const stops=routes.find(r=>r.id==='culture').ids
+const who='private-owner-token',peer='private-peer-token'
+function world(){
+  let state=engine.seed(now,false),serial=0,time=now
+  const read=actor=>engine.view(state,actor,time)
+  const first=actor=>read(actor).trips[0]
+  const send=(actor,action,args={},code=()=>String(++serial).padStart(10,'2'))=>{
+    const payload={routeId:'culture',tripId:(first(actor)||{}).id,...args}
+    const prev=state,snapshot=JSON.stringify(state)
+    try{
+      state=engine.apply(state,actor,'trip'+action,payload,time,code)
+      return first(actor)
+    }finally{assert.equal(JSON.stringify(prev),snapshot)}
+  }
+  const create=(actor=who,options={})=>send(actor,'Create',{meet:'museum',...options})
+  const finish=actor=>stops.forEach(stop=>send(actor,'Mark',{stop,arrived:true}))
+  return {send,create,read,first,finish,advance:ms=>{time+=ms}}
+}
+
+test('未认证旅客可创建行程，集合站和到达站点必须来自本条路线',()=>{
+  const {send,create,read,first}=world()
+  assert.deepEqual(read(who).trips,[])
+  assert.throws(()=>create(who,{routeId:'nowhere'}),/已收录/)
+  assert.throws(()=>create(who,{meet:'folk'}),/集合站/)
+  const group=create()
+  assert.equal(group.name,'从馆藏看向街巷')
+  assert.throws(()=>create(),/已在/)
+  assert.throws(()=>send(peer,'Mark',{tripId:group.id,stop:'museum',arrived:true}),/未加入/)
+  assert.throws(()=>send(who,'Meet',{meet:'__proto__'}),/集合站/)
+  assert.throws(()=>send(who,'Mark',{stop:'folk',arrived:true}),/到达/)
+  assert.throws(()=>send(who,'Mark',{stop:'museum',arrived:'true'}),/到达/)
+  assert.deepEqual(first(who).arrived,[])
+  assert.deepEqual(read('admin').trips,[])
+  assert.equal(send(who,'Meet',{meet:'wall'}).meet,'wall')
+})
+test('分享口令须匹配路线，过期和换码都使旧邀请失效，队伍有 12 人上限',()=>{
+  const {send,create,advance,first}=world()
+  const {invite}=create()
+  assert.match(invite,/^YB-CULTURE-[A-Z0-9]{10}$/)
+  assert.throws(()=>send(peer,'Join',{routeId:'yan',invite}),/口令/)
+  assert.throws(()=>send(who,'Renew',{},()=>invite.slice(-10)),/失败/)
+  const renewed=send(who,'Renew').invite
+  assert.throws(()=>send(peer,'Join',{invite}),/口令/)
+  advance(day)
+  assert.equal(first(who).invite,'')
+  assert.throws(()=>send(peer,'Join',{invite:renewed}),/过期/)
+  const code=send(who,'Renew').invite
+  for(let i=1;i<12;i++)send('person'+i,'Join',{invite:code.toLowerCase()})
+  assert.throws(()=>send(peer,'Join',{invite:code}),/已满/)
+  advance(29*day)
+  assert.equal(first(who),undefined)
+  create()
+})
+test('进度只显示代号，成员不能更换集合点或解散，队长退出时顺延并换码',()=>{
+  const {send,create,first}=world()
+  const {invite}=create()
+  const joined=send(peer,'Join',{invite})
+  assert.equal(joined.invite,'')
+  assert.ok(!JSON.stringify(joined).includes(who))
+  assert.ok(!JSON.stringify(first(who)).includes(peer))
+  for(const name of ['Meet','Close','Renew'])assert.throws(()=>send(peer,name,{meet:'market'}),/队长/)
+  for(let i=0;i<2;i++)send(who,'Mark',{stop:'market',arrived:true,actorId:peer})
+  assert.deepEqual(first(peer).members.map(m=>m.arrived),[['market'],[]])
+  send(who,'Mark',{stop:'market',arrived:false})
+  assert.deepEqual(first(who).arrived,[])
+  send(who,'Leave')
+  assert.equal(first(who),undefined)
+  assert.ok(first(peer).leader)
+  assert.notEqual(first(peer).invite,invite)
+  assert.throws(()=>send(who,'Join',{invite}),/口令/)
+  send(peer,'Close')
+  assert.equal(first(peer),undefined)
+})
+test('各人复盘独立，保存后锁定到达。解散或退队后本人可查，重复完成不重复成长',()=>{
+  const {send,create,read,first,finish}=world()
+  const {invite}=create()
+  send(peer,'Join',{invite})
+  finish(peer)
+  assert.throws(()=>send(who,'Review',{note:'队友到达不代表我到达'}),/全部站点/)
+  assert.throws(()=>send(peer,'Review',{note:'\t '}),/个人复盘/)
+  assert.throws(()=>send(peer,'Review',{note:'a'.repeat(401)}),/个人复盘/)
+  send(peer,'Review',{note:'我的私人笔记'})
+  assert.throws(()=>send(peer,'Review',{note:'请勿重复'}),/已.*复盘/)
+  assert.throws(()=>send(peer,'Mark',{stop:'museum',arrived:false}),/固定/)
+  assert.equal(read(peer).membership.score,10)
+  assert.equal(read(who).membership.score,0)
+  assert.ok(!JSON.stringify(read(who)).includes('我的私人笔记'))
+  assert.ok(!JSON.stringify(read('admin')).includes('我的私人笔记'))
+  finish(who)
+  send(who,'Review',{note:'队长的私人笔记'})
+  send(peer,'Leave')
+  assert.equal(first(peer).review,'我的私人笔记')
+  send(who,'Close')
+  assert.equal(first(who).archived,true)
+  assert.equal(first(who).review,'队长的私人笔记')
+  const solo=create(peer,{solo:true})
+  assert.equal(solo.invite,'')
+  assert.throws(()=>send(who,'Join',{invite:''}),/口令/)
+  assert.throws(()=>send(peer,'Renew'),/队长/)
+  finish(peer)
+  send(peer,'Review',{note:'再次游览'})
+  assert.equal(read(peer).membership.score,10)
+  assert.equal(read(peer).trips.length,1)
+  assert.equal(first(peer).review,'再次游览')
+})
+test('全部路线可单人走完并独立记成长，行程到期后复盘留存',()=>{
+  const {send,create,read,advance}=world()
+  for(const {id:routeId,ids} of routes){
+    const {id:tripId}=create(who,{routeId,meet:ids[0],solo:true})
+    for(const stop of ids)send(who,'Mark',{routeId,tripId,stop,arrived:true})
+    send(who,'Review',{routeId,tripId,note:'完成 '+routeId})
+  }
+  advance(31*day)
+  assert.ok(read(who).trips.every(t=>t.archived))
+  assert.equal(read(who).trips.length,routes.length)
+  assert.equal(read(who).membership.score,routes.length*10)
+})

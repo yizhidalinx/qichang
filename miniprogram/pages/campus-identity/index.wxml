@@ -1,0 +1,82 @@
+<view class="page identities">
+  <view class="card" wx:if="{{!ready}}">
+    <view class="section-title" wx:if="{{error}}">校园服务暂未连接</view>
+    <view class="sub">{{error||'正在读取校园身份…'}}</view>
+    <button class="primary" wx:if="{{error}}" bindtap="retry">重新连接</button>
+    <view class="link" wx:if="{{canLocal}}" data-mode="local" bindtap="switchMode">切换到单机演示（数据独立）</view>
+  </view>
+  <block wx:else>
+    <view class="card head">
+      <view class="between connection" wx:if="{{cloud}}">
+        <view class="row"><view class="dot"></view>微信已登录</view>
+        <view class="sync" bindtap="retry" hover-class="pressed">{{loading?'同步中…':'刷新状态'}}</view>
+      </view>
+      <view class="between">
+        <view class="row section-title flex1"><image class="ico" src="/assets/campus-card.png"/><text class="cut">{{me.name||'校园身份'}}</text></view>
+        <view class="tag">{{role}}</view>
+      </view>
+      <view class="sub" wx:if="{{me.school||me.number}}">{{me.school}} {{me.number}}</view>
+      <view class="row state"><image class="tiny" src="/assets/campus-badge.png"/>校园认证 · {{status}}{{me.role==='org'?' · '+me.club:''}}</view>
+    </view>
+    <view wx:if="{{demo}}" class="card">
+      <view class="between"><view class="section-title">切换演示身份</view><text class="mode">{{mode==='server'?'电脑联动':'单机演示'}}</text></view>
+      <view class="row choices">
+        <view wx:for="{{options}}" wx:key="id" data-actor="{{item.id}}" bindtap="switchRole" class="role role-{{item.id}} {{me.id===item.id?'picked':''}}">{{item.name}}</view>
+      </view>
+      <view class="sub">仅供演示，请使用虚构信息。两种模式的数据分开保存。</view>
+      <view class="link" wx:if="{{onComputer}}" data-mode="{{mode==='server'?'local':'server'}}" bindtap="switchMode">{{mode==='server'?'切换到单机演示':'连接本机电脑后台'}} ›</view>
+    </view>
+    <view class="card" wx:if="{{me.status!=='approved'}}">
+      <view class="section-title">校园身份认证</view>
+      <view class="sub">{{me.status==='pending'?'学校正在审核。信息有误可以更新申请，返回页面或下拉刷新可查看进度。':me.status==='rejected'?'申请未通过，请核对校园信息后重新提交。':'请填写校方登记的信息。审核通过后即可报名活动和预约图书。'}}</view>
+      <input class="field" placeholder="学校全称" maxlength="60" data-key="school" value="{{school}}" bindinput="field"/>
+      <input class="field" placeholder="姓名" maxlength="32" data-key="name" value="{{name}}" bindinput="field"/>
+      <input class="field" placeholder="学号，请勿输入身份证号" maxlength="32" data-key="number" value="{{number}}" bindinput="field"/>
+      <button class="primary submit" bindtap="submit" disabled="{{loading}}">{{me.status==='pending'?'更新申请':'提交认证'}}</button>
+    </view>
+    <view wx:elif="{{!manager}}" class="card">
+      <view class="between"><view class="section-title">申请社团负责人</view><text class="sub">{{clubStatus}}</text></view>
+      <view class="sub">学校管理员审核通过后，可发布并管理本社团活动。</view>
+      <input class="field" placeholder="社团名称" value="{{club}}" data-key="club" bindinput="field" maxlength="48"/>
+      <button class="secondary" bindtap="club" disabled="{{loading}}">{{me.clubStatus==='pending'?'更新申请':'提交申请'}}</button>
+    </view>
+    <view class="card" wx:if="{{manager}}">
+      <view class="section-title">管理入口</view>
+      <view class="between controls"><view class="action" bindtap="manage" data-page="events">活动管理</view><view class="action" bindtap="manage" data-page="books">{{admin?'图书管理':'我的共享书'}}</view></view>
+    </view>
+    <view class="card" wx:if="{{manager && !demo}}">
+      <view class="between">
+        <view class="row section-title"><image class="ico" src="/assets/lock-keyhole.png"/>电脑后台配对</view>
+        <text class="tag">仅限一次</text>
+      </view>
+      <view class="sub">在自己的电脑上打开齐场校园管理网页，将下方的配对码输入登录框，即可使用当前管理身份。</view>
+      <block wx:if="{{pairCode}}">
+        <view class="code-panel">
+          <view class="code">{{pairCode}}</view>
+          <view class="valid">剩余 {{pairSeconds}} 秒 · 使用后立即失效</view>
+        </view>
+        <view class="sensitive">请勿转发或截图。离开页面或刷新时会隐藏配对码。</view>
+        <button class="secondary" bindtap="clearCode">隐藏配对码</button>
+      </block>
+      <block wx:else>
+        <view wx:if="{{expired}}" class="sensitive">配对码已过期，请重新生成。</view>
+        <view wx:else class="sub">配对码 2 分钟内有效，仅限本人登录。</view>
+        <button class="primary" bindtap="pairing" disabled="{{loading}}">生成一次性配对码</button>
+      </block>
+    </view>
+    <view class="card" wx:if="{{admin}}">
+      <view class="section-title">待审核申请 · {{applications.length}}</view>
+      <view wx:if="{{!applications.length}}" class="sub">暂无申请，下拉刷新查看新记录。</view>
+      <view wx:for="{{applications}}" wx:key="key" class="app">
+        <view class="between"><text>{{item.name}}</text><text class="tag">{{item.type==='verify'?'学生认证':'负责人认证'}}</text></view>
+        <view class="sub">{{item.school}} · {{item.number}}</view>
+        <view wx:if="{{item.type==='verifyClub'}}">{{item.club}}</view>
+        <view class="controls between">
+          <view class="action reject" bindtap="review" data-key="{{item.key}}" data-approve="{{false}}">驳回</view>
+          <view class="action" bindtap="review" data-key="{{item.key}}" data-approve="{{true}}">通过</view>
+        </view>
+      </view>
+    </view>
+    <view class="sub center">{{cloud?'返回本页或下拉刷新可同步电脑端更新':'下拉刷新审核状态'}}</view>
+  </block>
+</view>

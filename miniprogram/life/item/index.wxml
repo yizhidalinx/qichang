@@ -1,0 +1,107 @@
+<view class="life-shell l-form" wx:if="{{ready}}">
+ <view class="l-tip" wx:if="{{draft}}">{{form.purchaseDate?'已带入商品名与购买日期。请按凭证填写或推算到期日。':'已识别为'+label+'，请核对名称和日期再保存。'}}</view>
+ <view class="l-card item-top">
+  <view class="between">
+   <view class="row l-bold"><image class="l-before" src="../icons/{{form.kind}}.png"/>{{label}}</view>
+   <text class="l-label {{form.done?'done':''}}">{{when}}</text>
+  </view>
+  <view class="task-name saved-title" wx:if="{{form.done}}">{{form.title}}</view>
+  <input wx:else class="task-name" maxlength="48" value="{{form.title}}" data-field="title" bindinput="change" placeholder="{{config.hint}}" aria-label="{{config.label}}名称"/>
+  <block wx:if="{{form.kind==='bill'}}">
+   <view class="l-line l-split">
+    <text>每期金额（元）</text>
+    <input type="digit" maxlength="11" value="{{form.amount}}" data-field="amount" bindinput="change" disabled="{{form.done}}" placeholder="0.00"/>
+   </view>
+   <view class="l-line">
+    <text>支出分类</text>
+    <picker range="{{categories}}" value="{{categoryIndex}}" data-field="category" bindchange="change" disabled="{{form.done}}">
+     <view class="choice">{{form.category}}<image wx:if="{{!form.done}}" class="l-small" src="../icons/down.png"/></view>
+    </picker>
+   </view>
+   <view class="explain l-note" wx:if="{{!form.done}}">待缴金额会从预算中预留。实际缴费后再记账，管家不会自动扣款。</view>
+  </block>
+ </view>
+ <view class="l-card l-group">
+  <block wx:if="{{form.kind==='expiry' && !form.done}}">
+   <view class="between l-line l-link expand-period" bindtap="calculator">按起算日和期限推算<text>{{showCalc?'收起':'展开'}}</text></view>
+   <block wx:if="{{showCalc}}">
+    <view class="l-line"><text>起算日</text><picker mode="date" start="1901-01-01" end="2199-12-31" value="{{start}}" data-key="start" bindchange="period">{{start}}　›</picker></view>
+    <view class="l-line"><text>期限</text><input class="span" type="number" value="{{span}}" placeholder="填写时长" data-key="span" maxlength="5" bindinput="period"/><picker class="unit" range="{{durations}}" value="{{unit}}" data-key="unit" bindchange="period">{{durations[unit]}}　›</picker></view>
+    <view class="l-note explain">按起算日加完整期限推算，遇到短月取月末。实际期限以商品标注或凭证为准。</view>
+    <button class="l-soft calculate" bindtap="applyDate">计算并填入日期</button>
+   </block>
+  </block>
+  <view class="l-line">
+   <text>{{config.when}}</text>
+   <picker mode="date" data-field="date" value="{{dateValue}}" bindchange="change" start="1901-01-01" end="2199-12-31" disabled="{{form.done}}">
+    <view class="choice {{form.date?'':'l-blue'}}">{{form.date||'选择日期'}}<image class="l-small" wx:if="{{!form.done}}" src="../icons/calendar.png"/></view>
+   </picker>
+  </view>
+  <view class="l-line">
+   <text>具体时间</text>
+   <picker mode="time" data-field="time" value="{{calendarTime}}" bindchange="change" disabled="{{form.done}}">
+    <view class="choice">{{form.time||'全天'}}<image class="l-small" wx:if="{{!form.done}}" src="../icons/clock.png"/></view>
+   </picker>
+   <button wx:if="{{form.time && !form.done}}" class="all-day l-link" bindtap="clearTime">设为全天</button>
+  </view>
+  <view class="l-line" wx:if="{{form.kind!=='expiry'}}">
+   <text>重复</text>
+   <picker range="{{repeatText}}" value="{{repeatIndex}}" data-field="repeat" bindchange="change" disabled="{{form.done}}">
+    <view class="choice">{{repeatText[repeatIndex]}}<image class="l-small" wx:if="{{!form.done}}" src="../icons/down.png"/></view>
+   </picker>
+  </view>
+  <view class="l-line" wx:if="{{!form.done}}">
+   <text>首页重点提示</text>
+   <picker range="{{leadText}}" value="{{form.lead}}" data-field="lead" bindchange="change">
+    <view class="choice">{{leadText[form.lead]}}<image class="l-small" src="../icons/down.png"/></view>
+   </picker>
+  </view>
+  <view class="l-note explain" wx:if="{{!form.done}}">
+   <view wx:if="{{next}}">本次{{form.kind==='bill'?'记账':'完成'}}后，下一期为 {{next}}。</view>
+   {{highlight?highlight+' 起在首页提示':'到期提示显示在本机首页'}}，无微信消息推送。
+  </view>
+ </view>
+ <view class="l-card l-group" wx:if="{{form.note || !form.done}}">
+  <view class="memo" wx:if="{{form.done}}">{{form.note}}</view>
+  <textarea wx:else class="l-memo" value="{{form.note}}" data-field="note" bindinput="change" maxlength="160" placeholder="备注（选填）" cursor-spacing="100" adjust-position="{{true}}"/>
+ </view>
+ <block wx:if="{{form.id && !dirty}}">
+  <view class="l-card l-group" wx:if="{{form.last && !form.done}}">
+   <view class="l-line">
+    <view class="l-note flex1">{{form.last.date}} · {{config.done}}</view>
+    <button wx:if="{{form.last.entryId}}" class="l-link" bindtap="receipt">查看付款记录</button>
+    <button wx:elif="{{!form.done}}" class="l-link" bindtap="undo">撤销上次完成</button>
+   </view>
+  </view>
+  <view class="l-card l-group" wx:if="{{!form.done}}">
+   <button class="l-line add-calendar" bindtap="calendar" disabled="{{adding}}" loading="{{adding}}">
+    <image class="l-before" src="../icons/calendar.png"/>
+    <view class="flex1 calendar">
+     <view class="l-bold">{{added?'本次已提交 · 重新添加':'添加本次到手机日历'}}</view>
+     <view class="l-note">{{form.date}} {{calendarTime}} · {{added?'请在手机日历中核对':'仅添加本次'}}</view>
+    </view>
+    <image class="l-small" src="../icons/{{added?'ok':'add'}}.png"/>
+   </button>
+   <view class="explain l-note" wx:if="{{calendarTip}}">{{calendarTip}}</view>
+   <button class="l-link" wx:if="{{settings}}" open-type="openSetting" bindopensetting="calendarSetting">打开小程序设置</button>
+  </view>
+  <button class="l-remove" bindtap="remove">删除{{config.label}}</button>
+ </block>
+ <view wx:else class="l-note center">保存后可将本次安排添加到手机日历。</view>
+ <view class="l-actions l-bar">
+  <block wx:if="{{!form.id||dirty}}">
+   <button wx:if="{{form.id}}" class="l-soft" bindtap="discard">放弃修改</button>
+   <button class="l-button save" bindtap="save">{{form.id?'保存修改':'保存'+config.label}}</button>
+  </block>
+  <block wx:else>
+   <button class="l-soft" bindtap="back">返回</button>
+   <button wx:if="{{!form.done}}" class="l-button" bindtap="finish">{{config.action}}</button>
+   <button wx:elif="{{form.last && !form.last.entryId}}" class="l-button" bindtap="undo">撤销处理</button>
+   <button wx:elif="{{form.last && form.last.entryId}}" class="l-button" bindtap="receipt">查看付款记录</button>
+  </block>
+ </view>
+</view>
+<view wx:else class="life-shell">
+ <view class="l-empty">未找到这条记录，请返回刷新。</view>
+ <button class="l-soft" bindtap="back">返回</button>
+</view>

@@ -1,0 +1,8 @@
+<view class="dock">
+  <view class="entry {{active===item.id?'selected':''}}" wx:for="{{tabs}}" wx:key="id" data-tab="{{item.id}}" bindtap="openTab" aria-role="button" aria-label="{{item.name}}">
+    <view class="{{item.id==='check'?'scan':'nav'}}">
+      <image class="ico" src="/assets/{{item.icon}}{{item.id==='check'?'-w':active===item.id?'':'-m'}}.png" />
+    </view>
+    <text>{{item.name}}</text>
+  </view>
+</view>

@@ -1,0 +1,22 @@
+.plan { padding-top:16rpx; }
+.plan .card { margin-top:22rpx; }
+.plan .center button { margin-top:24rpx; }
+.switch { background:#e8edf6; padding:8rpx; border-radius:24rpx; }
+.switch button { color:#68758e; border-radius:18rpx; font-weight:600; padding:15rpx; }
+.switch .active { background:white; color:#3659ed; box-shadow:0 4rpx 12rpx rgba(34,54,108,.06); }
+.paste { background:#eaf0ff; padding:24rpx 28rpx; border-radius:24rpx; color:#2746b6; font-weight:600; margin-top:24rpx; }
+.paste .ico { margin-right:14rpx; }
+.paste .source { margin-top:22rpx; background:white; height:170rpx; font-weight:400; }
+.paste-bottom { margin-top:18rpx; }
+.paste .mini { min-height:66rpx; border-radius:16rpx; padding:12rpx 24rpx; font-size:26rpx; }
+.label { margin:28rpx 0 12rpx; font-weight:600; }
+.card > .label:first-child { margin-top:0; }
+.muted,.hint { color:#697791; font-weight:400; font-size:24rpx; }
+.hint { margin-top:14rpx; }
+.plan .field.between { display:flex; }
+.arrow { color:#8290a7; font-size:36rpx; line-height:1; }
+.pair .flex1 + .flex1,.repeat button + button { margin-left:18rpx; }
+.repeat button { padding:16rpx 4rpx; border-radius:18rpx; background:#f6f8fc; color:#54617a; border:2rpx solid #edf1f7; }
+.repeat .selected { color:#2748d6; font-weight:600; background:#eef2ff; border-color:#acbcff; }
+.note { height:154rpx; }
+.privacy { margin-top:22rpx; }

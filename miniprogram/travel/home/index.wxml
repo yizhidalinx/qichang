@@ -1,0 +1,48 @@
+<view class="yb front">
+ <view class="between mastline">
+   <view class="mast">漫游延边</view>
+   <button class="pill dark" data-page="plan" bindtap="nav"><image class="sm" src="/assets/yb/plan-w.png"/>我的行程{{count?' · '+count:''}}<image class="sm" src="/assets/yb/chevron-w.png"/></button>
+ </view>
+ <swiper class="banner" circular indicator-dots indicator-color="#ffffff66" indicator-active-color="#ffffff">
+   <swiper-item wx:for="{{featured}}" wx:key="id">
+    <view class="feature feature-{{item.id}}" bindtap="place" data-id="{{item.id}}" aria-role="button" aria-label="{{item.name}}实景导览">
+     <image class="cover" src="{{item.art}}" mode="aspectFill"/>
+     <view class="rise between">
+      <view><view class="eyebrow">{{item.label}} · 吉林延边</view><view class="feature-name">{{item.name}}</view></view>
+      <view class="tour-link">看实景 <image class="sm" src="/assets/yb/chevron.png"/></view>
+     </view>
+    </view>
+   </swiper-item>
+ </swiper>
+ <view class="qc-links">
+   <navigator url="/pages/assistant/index?scene=tour"><image src="/assets/sparkles.png"/>问延边</navigator>
+   <navigator url="/travel/group/index">组队出行</navigator>
+   <navigator url="/pages/member/index?tab=feed">会员动态 ›</navigator>
+ </view>
+ <view class="between entries">
+   <button wx:for="{{entries}}" wx:key="page" class="entry e-{{item.icon}}" data-page="{{item.page}}" bindtap="nav">
+    <view class="entry-img"><image src="/assets/yb/{{item.icon}}.png"/></view>{{item.title}}
+   </button>
+ </view>
+ <view class="between section"><view class="row"><view class="h2">景区导览</view><view class="muted total">{{items.length}} 处</view></view><button class="act atlas" bindtap="nav" data-page="atlas"><image class="sm" src="/assets/yb/map.png"/>景点地图<image class="sm" src="/assets/yb/chevron.png"/></button></view>
+ <view class="row finder"><image class="ico" src="/assets/yb/search.png"/><input class="flex1" value="{{q}}" placeholder="搜景点、地名或主题，如民俗" confirm-type="search" bindinput="search"/><button wx:if="{{q}}" bindtap="reset"><image class="ico" src="/assets/yb/close.png"/></button></view>
+ <scroll-view scroll-x class="strip" enhanced show-scrollbar="{{false}}">
+  <button class="filter only {{photoOnly?'on':''}}" bindtap="photos">{{photoOnly?'✓ 仅看实拍':'有实拍 · '+photoTotal}}</button>
+  <button class="filter {{city===item?'on':''}}" wx:for="{{cities}}" wx:key="*this" data-v="{{item}}" bindtap="city">{{item==='全部'?'全部地区':item==='安图县'?'安图方向':item}}</button>
+ </scroll-view>
+ <view class="panel poi row" wx:for="{{items}}" wx:key="id" data-id="{{item.id}}" bindtap="place" hover-class="pressed">
+   <view class="thumb"><image mode="aspectFill" src="{{item.art}}" lazy-load aria-label="{{item.artLabel}}"/>
+    <text>{{item.id==='water'?'2023 旧址':item.photoCount?'实拍 · '+item.photoCount:'插画'}}</text></view>
+   <view class="flex1">
+    <view class="over">{{item.id==='changbai'?'池北区 · 安图方向':item.city}} · {{item.tag}}</view>
+    <view class="h3">{{item.name}}</view><view class="muted">{{item.spot}}</view>
+    <view class="between controls">
+      <button class="act" catchtap="listen" data-id="{{item.id}}"><image class="sm" src="/assets/yb/play.png"/>听讲解 · {{item.seconds}} 秒</button>
+      <button class="toggle {{item.inPlan?'saved':''}}" aria-label="{{item.inPlan?'查看行程':'加入行程'}}" catchtap="add" data-id="{{item.id}}"><image class="sm" src="/assets/yb/{{item.inPlan?'check-w':'add'}}.png"/></button>
+    </view>
+   </view>
+ </view>
+ <view wx:if="{{!items.length}}" class="empty">没找到匹配地点<button class="pill" bindtap="reset">查看全部景点</button></view>
+ <button class="act middle" bindtap="gear"><image class="sm" src="/assets/yb/list.png"/>单独创建出游物品清单</button>
+ <view class="foot">实拍年份、摄影署名与资料来源见景点详情</view>
+</view>

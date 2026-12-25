@@ -1,0 +1,6 @@
+@import "../common.wxss";
+.favorite{display:flex;align-items:center;gap:8rpx;padding:8rpx 20rpx;border:2rpx solid #d8e8de;border-radius:40rpx;font-size:24rpx;}
+.shopline{gap:12rpx;}
+.h2{margin-top:16rpx;}
+.raised{transform:rotate(-90deg);}
+.details{min-height:72rpx;font-size:26rpx;}

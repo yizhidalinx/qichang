@@ -1,0 +1,22 @@
+<view class="yb maps">
+ <view class="between header"><view class="h2">已核实 {{pins.length}} 处标点</view><button class="pill" bindtap="overview"><image src="/assets/yb/map.png" class="sm"/>查看全图</button></view>
+ <map id="atlas" class="atlas" longitude="{{longitude}}" latitude="{{latitude}}" scale="{{scale}}" markers="{{markers}}" show-location="{{false}}" bindmarkertap="tap" bindcallouttap="tap"></map>
+ <scroll-view class="strip" enhanced scroll-x scroll-into-view="pin{{selected}}" scroll-with-animation show-scrollbar="{{false}}">
+  <button id="pin{{index}}" wx:for="{{pins}}" wx:key="id" class="filter {{selected===index?'on':''}}" bindtap="pick" data-i="{{index}}">{{item.name}}</button>
+ </scroll-view>
+ <view class="panel">
+   <view class="row" bindtap="detail">
+    <image class="illus" src="{{spot.art}}" mode="aspectFill" aria-label="{{spot.artLabel}}"/>
+    <view class="flex1"><view class="over">{{spot.city}} · {{spot.artLabel}}</view>
+    <view class="h2 space">{{spot.geo.name}}</view></view>
+   </view>
+   <view class="text">{{spot.spot}}</view>
+   <view class="note" wx:if="{{spot.id==='fangchuan'}}">龙虎阁在景区内，请先到游客服务中心确认换乘。</view>
+   <view class="muted" wx:else>{{spot.address}}</view>
+   <view class="actions space">
+    <button class="cta flex1" bindtap="detail">{{spot.photoCount?'实景导览':'景点详情'}}</button>
+    <button class="cta dark flex1 viewmap" bindtap="open"><image class="sm" src="/assets/yb/pin-w.png"/>打开地图</button>
+   </view>
+ </view>
+ <view class="muted">点击标点或滑动地名选择。标点来自高德公开地点页，具体入口见名称。另外 {{all-pins.length}} 处请在景区导览中复制地址。</view>
+</view>

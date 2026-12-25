@@ -1,0 +1,28 @@
+<view class="life-shell">
+ <view class="l-card account" bindtap="ledger" hover-class="pressed">
+  <image class="wallet" src="../art/coin.png" mode="aspectFit"/>
+  <view class="l-title row">记账与预算<image class="l-small" src="../icons/arrow.png"/></view>
+  <view class="l-note">本月支出</view><view class="num">{{summary.spent}}</view>
+  <view class="between pair"><view>预算可用 <text class="{{summary.over?'l-red':''}}">{{summary.available}}</text></view><view>待缴预留 {{summary.reserved}}</view></view>
+  <view class="l-actions"><button class="l-button" catchtap="entry">＋ 记一笔</button><button class="l-soft">明细与预算</button></view>
+ </view>
+ <view class="between tiles">
+  <view class="flex1 tile" wx:for="{{adds}}" wx:key="id" data-kind="{{item.id}}" bindtap="add" hover-class="pressed"><view class="between"><image class="l-icon" src="../icons/{{item.id}}.png"/><image class="tiny" src="../icons/add.png"/></view>{{item.name}}</view>
+ </view>
+ <view class="between l-head"><view class="l-title">我的安排</view><text class="l-note">{{attention?attention+' 项进入提醒期':'按日期排序'}}</text></view>
+ <view class="row finder"><image src="../icons/search.png" class="l-before"/><input class="flex1" placeholder="搜索名称或备注" bindinput="search" maxlength="48"/></view>
+ <view class="l-tabs"><view wx:for="{{kinds}}" wx:key="id" class="l-chip flex1 {{item.id===kind?'l-active':''}}" data-id="{{item.id}}" data-key="kind" bindtap="pick">{{item.name}}</view></view>
+ <view class="between categories"><view wx:for="{{filters}}" wx:key="id" class="{{item.id===filter?'chosen':''}}" bindtap="pick" data-id="{{item.id}}" data-key="filter">{{item.name}}</view></view>
+ <view class="l-card l-group">
+  <view class="l-line row-card" wx:for="{{rows}}" wx:key="id" data-i="{{index}}" bindtap="open" hover-class="pressed">
+   <image class="l-before" src="../icons/{{item.kind}}.png"/>
+   <view class="flex1"><view class="l-note {{item.done?'':item.late?'l-red':item.attention?'l-blue':''}}">{{item.label}} · {{item.done?'已完成':item.late?'逾期 · '+item.due:item.due}}</view>
+    <view class="l-bold cut">{{item.title}}</view><view class="l-note">{{item.meta}}</view>
+   </view>
+   <image wx:if="{{item.done}}" class="l-small" src="../icons/arrow.png"/>
+   <button wx:else class="l-chip" catchtap="act" data-i="{{index}}">{{item.kind==='bill'?'记已缴':item.kind==='wait'?'复盘':item.kind==='expiry'?'处理':'完成'}}</button>
+  </view>
+  <view wx:if="{{!rows.length}}" class="l-empty"><image mode="aspectFit" src="../art/empty.png"/>{{query?'没有匹配的安排':filter==='done'?'还没有已完成的安排':filter==='late'?'没有逾期事项':filter==='soon'?'未来七天暂无安排':'这里还没有安排'}}<view class="l-note" wx:if="{{filter==='all' && !query}}">点上方 ＋ 添加，购买复盘可从比价结果加入</view></view>
+ </view>
+ <view class="l-foot">提前提醒在这里和数字生活首页展示<view></view>保存后可在详情中添加本次到手机日历</view>
+</view>

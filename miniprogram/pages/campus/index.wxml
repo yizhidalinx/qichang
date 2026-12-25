@@ -1,0 +1,77 @@
+<view class="page hall">
+  <view class="qc-links">
+    <navigator url="/pages/assistant/index?scene=campus"><image src="/assets/sparkles.png"/>校园助手</navigator>
+    <navigator url="/pages/member/index?tab=feed">会员与动态 ›</navigator>
+  </view>
+  <block wx:if="{{ready}}">
+    <view class="banner">
+      <image class="sky" mode="aspectFit" src="/assets/campus-hall.png"/>
+      <view class="school cut">{{me.school||'校园服务大厅'}}</view>
+      <view class="hello cut">{{me.name?'你好，'+me.name:'欢迎来校园'}}</view>
+      <view class="identity row" data-page="identity" bindtap="open" hover-class="pressed">
+        <image class="tiny" src="/assets/campus-badge.png"/>{{role}}<text>›</text>
+      </view>
+    </view>
+    <view class="card connected" wx:if="{{cloud}}">
+      <view class="between">
+        <view class="row account"><view class="online"></view>微信已登录</view>
+        <view class="link" bindtap="refresh" hover-class="pressed">{{pending?'同步中…':'刷新数据'}}</view>
+      </view>
+      <view class="row verified" wx:if="{{verified}}" data-page="identity" bindtap="open">
+        <text class="flex1">{{status}} · {{role}}</text>
+        <text class="link">{{manager?'电脑后台配对':'查看身份'}} ›</text>
+      </view>
+      <block wx:else>
+        <view class="sub">{{me.status==='pending'?'学校正在审核你的申请。审核通过后即可报名活动和预约图书。':me.status==='rejected'?'校园认证未通过，请核对学校、姓名和学号后重新提交。':'首次使用请申请校园认证。通过审核后即可报名活动和预约图书。'}}</view>
+        <button class="primary" data-page="identity" bindtap="open">{{me.status==='pending'?'查看认证申请':status}}</button>
+      </block>
+    </view>
+    <view class="entries between">
+      <view class="entry event-entry" data-page="events" bindtap="open" hover-class="pressed">
+        <view class="between"><image src="/assets/campus-calendar.png"/><text>↗</text></view>
+        <view class="strong">活动报名</view><view class="caption">{{eventCount}} 场可报名</view>
+      </view>
+      <view class="entry book-entry" data-page="books" bindtap="open" hover-class="pressed">
+        <view class="between"><image src="/assets/campus-book.png"/><text>↗</text></view>
+        <view class="strong">图书借阅</view><view class="caption">校图书馆 · 同学共享</view>
+      </view>
+    </view>
+    <view class="study-entry" bindtap="open" data-page="schedule" hover-class="pressed">
+      <view class="row">
+        <view class="study-icon"><image src="/assets/campus-stack.png" mode="aspectFit"/></view>
+        <view class="flex1">
+          <view class="strong">课程与考试助手</view>
+          <view class="caption cut">{{schedule.next || (me.className ? me.className + ' · 查看本周课表' : '每周课表 · 考试倒计时 · 时间冲突提醒')}}</view>
+        </view>
+        <text class="go">↗</text>
+      </view>
+      <view class="study-exam cut" wx:if="{{schedule.exam}}" catchtap="open" data-page="schedule" data-tab="exams">近期考试　{{schedule.exam}} ›</view>
+    </view>
+    <view class="card tray">
+      <view class="row">
+        <view class="shortcut row" data-page="events" data-tab="mine" bindtap="open"><image class="ico" src="/assets/campus-ticket.png"/>我的报名<text>{{joined}}</text></view>
+        <view class="shortcut row" data-page="books" data-tab="mine" bindtap="open"><image class="ico" src="/assets/campus-bookcheck.png"/>我的借阅<text>{{loans}}</text></view>
+      </view>
+      <view wx:if="{{alert}}" bindtap="open" data-page="books" data-tab="mine" class="alert cut">{{alert}} ›</view>
+    </view>
+    <view wx:if="{{manager}}" class="card manager">
+      <view class="between"><view class="section-title">管理工作台</view><view class="link" data-page="identity" bindtap="open">{{me.role==='admin'?'认证审核 '+review:'管理身份'}} ›</view></view>
+      <view class="between manage-list"><view data-page="events" data-tab="manage" bindtap="open">活动与物资</view><view data-page="books" data-tab="manage" bindtap="open">{{me.role==='admin'?'图书管理':'我的共享书'}}</view></view>
+    </view>
+    <view class="between head"><view class="section-title">近期活动</view><view class="link" bindtap="open" data-page="events">查看全部 ›</view></view>
+    <view class="card event-list">
+      <view class="row event" wx:for="{{events}}" wx:key="id" data-page="events" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+        <image class="cover" mode="aspectFill" src="{{item.image}}"/>
+        <view class="flex1"><view class="name cut">{{item.title}}</view><view class="time cut">{{item.date}} · 余 {{item.free}} 位</view><view class="place cut">{{item.place}}</view></view>
+        <image class="tiny" src="/assets/chevron-right-m.png"/>
+      </view>
+      <view class="sub center blank" wx:if="{{!events.length}}">暂无可报名活动</view>
+    </view>
+    <view class="bottom between" data-page="identity" bindtap="open"><text>{{demo?'演示数据 · '+connection:cloud?'返回本页或下拉刷新可同步数据':'微信登录 · 校园服务'}}</text><text class="link">{{demo?'切换身份':'身份与管理'}} ›</text></view>
+  </block>
+  <view class="card center" wx:else>
+    <view class="section-title" wx:if="{{error}}">校园服务暂未连接</view>
+    <view class="sub">{{error||'正在连接校园服务…'}}</view>
+    <block wx:if="{{error}}"><button class="primary" bindtap="refresh">重试</button><view class="link blank" bindtap="open" data-page="identity">检查连接与身份</view></block>
+  </view>
+</view>

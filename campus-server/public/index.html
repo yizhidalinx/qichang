@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7fc">
+  <meta name="color-scheme" content="light">
+  <meta name="referrer" content="no-referrer">
+  <title>齐场校园 · 管理后台</title>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./app.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div id="app"><div class="center-screen" role="status">正在连接校园服务…</div></div>
+  <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <noscript>请启用 JavaScript 后管理校园服务。</noscript>
+  <template id="campus-art">
+    <svg class="campus-art" viewBox="0 0 440 146" aria-hidden="true" fill="none">
+      <defs>
+        <linearGradient id="sky" x2=".1" y2="1">
+          <stop stop-color="#a2caff" stop-opacity=".6"/><stop offset="1" stop-color="#caefff" stop-opacity=".18"/>
+        </linearGradient>
+        <linearGradient id="facade" x2=".2" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#c6dcff"/></linearGradient>
+        <pattern id="windows" width="15" height="21" patternUnits="userSpaceOnUse">
+          <rect x="2" y="3" width="7" height="13" rx="1" fill="#739fee"/>
+        </pattern>
+        <g id="tree">
+          <path d="M0 0V-20" stroke="#538fa3" stroke-width="2.5"/>
+          <path d="M-9-19 C-9-28-5-38 0-38S9-28 9-19a9 9 0 0 1-18 0" fill="#7bd2c4"/>
+          <path d="M0-11V-26m0 8 4-5" stroke="#4ab7a5" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+      </defs>
+      <circle cx="267" cy="144" r="124" fill="url(#sky)"/>
+      <path d="M0 146q64-44 131-42Q230 104 292 89t148 7v50" fill="#d2e6ff"/>
+      <g stroke="#fff" stroke-linecap="round" stroke-width="4" opacity=".85"><path d="M122 58h38m-25-7h35M344 42h44m-17-7h29"/></g>
+      <path d="M101 45q6-3 11 2 4-7 10-6M142 28q5-2 8 2 3-6 8-5M309 17q5-1 7 3 3-4 8-3" stroke="#7aa6e9" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M92 146v-45h67V77h48v69M274 146V85h58v19h73v42" fill="#b4d2ff"/>
+      <path d="M145 146V85h208v61" fill="url(#facade)"/>
+      <path d="M145 87h208m-208 23h208" stroke="#92b5f3" stroke-width="3"/>
+      <path d="M155 88h183v44H155z" fill="url(#windows)"/>
+      <path d="M223 93V43h54v50" fill="url(#facade)"/>
+      <path d="M216 46 250 21l34 25zM218 50h64" fill="#5588e6" stroke="#5588e6" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="250" cy="68" r="12" fill="white" stroke="#6998ef" stroke-width="3"/>
+      <path d="M250 61v7l6 2" stroke="#4775c7" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M197 146V98h105v48" fill="#edf6ff"/>
+      <path d="M209 146v-41h81v41" fill="#608fe2"/>
+      <path d="M218 146v-40m21 40v-40m21 40v-40m21 40v-40" stroke="#fff" stroke-width="9"/>
+      <path d="M188 101 250 79l62 22z" fill="white" stroke="#85acee" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M213 97 250 85l37 12z" fill="#a2bcf2"/>
+      <path d="M177 146h144m-131-7h118" stroke="#aac7f4" stroke-width="5"/>
+      <use href="#tree" transform="translate(126 146) scale(1.46)"/><use href="#tree" transform="translate(151 146) scale(.9)"/>
+      <use href="#tree" transform="translate(346 146) scale(1.1)"/><use href="#tree" transform="translate(376 146) scale(1.6)"/>
+      <path d="M0 146q57-15 103-14t75 14m147 0q32-13 66-12t49 8v4" fill="#afe4dc"/>
+    </svg>
+  </template>
+</body>
+</html>

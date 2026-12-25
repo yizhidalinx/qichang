@@ -1,0 +1,32 @@
+@import "../common.wxss";
+.month-row{margin:-8rpx 0 16rpx}
+.month-step{padding:20rpx 16rpx}
+.prev-month{margin-left:-16rpx}
+.month-pick{padding:12rpx 4rpx}
+.month-pick .l-small,.edit-budget image,.part image,.l-chip image{margin-left:10rpx}
+.wallet{background:linear-gradient(160deg,#e2e7ff 0%,#f7f8ff 45%,#fff 76%);padding:30rpx 30rpx 24rpx}
+.wallet-art{width:192rpx;height:166rpx}
+.wallet .l-note{color:#566584}
+.focus{font-size:58rpx;line-height:1.4;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-all;margin:4rpx 0 10rpx}
+.focus.compact{font-size:42rpx}
+.edit-budget{max-width:100%;font-size:25rpx;color:#4054c6;font-weight:600;border-radius:32rpx;background:#fff;padding:10rpx 18rpx}
+.spot{width:14rpx;height:14rpx;margin-right:10rpx;border-radius:50%;flex-shrink:0}
+.track{display:flex;overflow:hidden;border-radius:24rpx;background:#e8ebf7;height:16rpx;margin-top:24rpx}
+.paid{background:#485bd9}.reserved{background:#f7a34d}
+.stats{display:flex;flex-wrap:wrap;margin-top:26rpx;row-gap:22rpx}
+.stats>view{width:50%;padding-right:12rpx}
+.amount{font-size:31rpx;font-weight:600;word-break:break-all;margin-top:3rpx}
+.explainer{font-size:23rpx;margin-top:22rpx;padding-top:18rpx}
+.budget-field{background:#f6f7fc;border-radius:20rpx;padding:12rpx 22rpx;font-size:46rpx;color:#172650;font-weight:600;margin:24rpx 0 14rpx}
+.life-shell .budget-input{font-size:40rpx;margin-left:18rpx;height:80rpx}
+.budget-actions{margin-top:24rpx}
+.budget-actions .clear-budget{flex:none;padding:18rpx}
+.distribution{height:22rpx;margin-bottom:20rpx}
+.distribution view+view{border-left:4rpx solid white}
+.part{margin:0 -12rpx;padding:14rpx 12rpx;border-radius:14rpx;font-size:27rpx;font-weight:600}
+.part .l-note{margin-left:18rpx}
+.part.selected{background:#eef1ff;color:#4054c6}
+.search-box{background:#f5f6fc;padding:0 20rpx;border-radius:18rpx;margin:20rpx 0}
+.search-box input{padding:0 14rpx;font-size:26rpx}
+.search-box button{padding:18rpx 0 18rpx 12rpx}
+.entry-value{margin-left:14rpx;max-width:48%;text-align:right;word-break:break-all}

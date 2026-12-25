@@ -1,0 +1,4 @@
+@import "../common.wxss";
+.header{margin-bottom:20rpx;}
+.atlas{width:100%;height:42vh;border-radius:24rpx;overflow:hidden;}
+.maps .panel .h2{margin-top:10rpx;}

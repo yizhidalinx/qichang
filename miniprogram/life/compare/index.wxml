@@ -1,0 +1,87 @@
+<view class="life-shell l-form" wx:if="{{ready}}">
+ <view class="between intro">
+  <view class="l-title">{{result?(status==='bought'?'已购记录':'比价结果'):'这次买什么？'}}</view>
+  <view class="row l-link" bindtap="plans"><image class="l-small" src="../icons/history.png"/>　我的计划</view>
+ </view>
+ <block wx:if="{{!result}}">
+  <view class="l-tip" wx:if="{{fromText}}">已提取购买意向和预算，请核对后补充报价。</view>
+  <view class="l-card l-group">
+   <view class="l-line"><text>购买目标</text><input class="purpose" placeholder="如 洗衣液（选填）" value="{{form.title}}" data-key="title" bindinput="field" maxlength="48"/></view>
+   <view class="l-line"><text>本次预算</text><input class="budget" placeholder="选填" type="digit" maxlength="11" value="{{form.budget}}" data-key="budget" bindinput="field"/><text class="suffix">元</text></view>
+   <view class="between avail" bindtap="ledger"><text>本月可用　{{available}}</text><text class="l-blue">{{noBudget?'设置预算':'查看预算'}}　›</text></view>
+  </view>
+  <view class="l-card offer" id="offer{{index}}" wx:for="{{form.offers}}" wx:key="index">
+   <view class="between">
+    <view class="row"><view class="badge">{{index+1}}</view><view class="l-bold">商品方案</view></view>
+    <view class="row l-link" bindtap="remove" data-i="{{index}}" wx:if="{{form.offers.length>1}}"><image class="tiny" src="../icons/del.png"/><text class="l-red"> 移除</text></view>
+   </view>
+   <input class="offer-name" placeholder="{{form.offers.length===1 && form.title?'商品名，默认用购买目标':'输入商品名或商家，如 A 店袋装'}}" value="{{item.name}}" data-i="{{index}}" data-key="name" bindinput="field" maxlength="48"/>
+   <view class="row inputs">
+    <view class="flex1"><view class="l-note">每份标价（元）</view><input class="price" value="{{item.price}}" type="digit" placeholder="0.00" data-i="{{index}}" data-key="price" bindinput="field" maxlength="11"/></view>
+    <view class="qty"><view class="l-note">份数</view><input value="{{item.qty}}" type="number" data-i="{{index}}" data-key="qty" bindinput="field" maxlength="6"/></view>
+    <view class="spec"><view class="l-note">每份规格</view><view class="row size"><input class="flex1" value="{{item.size}}" type="digit" data-i="{{index}}" data-key="size" bindinput="field" maxlength="10"/><picker range="{{units}}" data-i="{{index}}" bindchange="unit"><view class="row">{{item.unit}}<image class="l-small" src="../icons/down.png"/></view></picker></view></view>
+   </view>
+   <view class="between more" bindtap="extra" data-i="{{index}}">
+    <text>运费、满减和优惠</text><view class="row">{{expanded[index]?'收起':item.shipping||item.cut||item.discount||item.threshold?'已填写':'选填'}}<image class="l-small {{expanded[index]?'turn':''}}" src="../icons/down.png"/></view>
+   </view>
+   <block wx:if="{{expanded[index]}}">
+    <view class="row inputs">
+     <view class="flex1"><view class="l-note">运费（元）</view><input value="{{item.shipping}}" type="digit" placeholder="0" data-i="{{index}}" data-key="shipping" bindinput="field" maxlength="11"/></view>
+     <view class="flex1"><view class="l-note">额外优惠（元）</view><input value="{{item.discount}}" type="digit" placeholder="0" data-i="{{index}}" data-key="discount" bindinput="field" maxlength="11"/></view>
+    </view>
+    <view class="row inputs">
+     <view class="flex1"><view class="l-note">满多少元</view><input value="{{item.threshold}}" type="digit" placeholder="0" data-i="{{index}}" data-key="threshold" bindinput="field" maxlength="11"/></view>
+     <view class="flex1"><view class="l-note">减多少元</view><input value="{{item.cut}}" type="digit" placeholder="0" data-i="{{index}}" data-key="cut" bindinput="field" maxlength="11"/></view>
+    </view>
+    <view class="l-note">按商品小计判断满减，最多减一次。额外优惠请填可叠加的总抵扣额。</view>
+   </block>
+  </view>
+  <button class="l-outline add-offer" bindtap="add" wx:if="{{form.offers.length<4}}">＋ 加入对比　{{form.offers.length}} / 4</button>
+  <view class="l-head l-title">这次有多需要？</view>
+  <view class="l-card">
+   <view class="l-tabs"><view class="l-chip flex1 {{form.need===item?'l-active':''}}" wx:for="{{needs}}" wx:key="*this" data-value="{{item}}" bindtap="need">{{item}}</view></view>
+   <view class="l-line"><text>已有物品可以代替</text><switch color="#4659cb" checked="{{form.hasAlternative}}" bindchange="field" data-key="hasAlternative"/></view>
+   <view class="l-line"><text>预计总共用几次</text><input value="{{form.uses}}" type="number" data-key="uses" maxlength="7" placeholder="选填，估算每次成本" bindinput="field"/></view>
+  </view>
+  <view class="l-bar"><button class="l-button analyze" bindtap="analyze">{{form.offers.length===1?'算一算，值不值得买':'比较 '+form.offers.length+' 个方案'}}</button></view>
+ </block>
+ <block wx:else>
+  <view wx:if="{{status==='bought'}}" class="l-card paid" bindtap="receipt"><view class="l-note">{{payDate}} 已记账</view><view class="between"><view class="l-title">实付 {{paid}}</view><view class="l-link">查看支出 ›</view></view></view>
+  <view wx:else class="verdict {{result.wait?'slow':''}}">
+   <view class="l-title">{{result.headline}}</view>
+   <view wx:for="{{result.reasons}}" wx:key="index" class="reason">{{item}}</view>
+   <view class="basis" wx:if="{{!noBudget}}">本月已花 {{spent}}，另预留账单 {{reserved}}</view>
+   <view class="l-link" wx:else bindtap="ledger">补充本月预算 ›</view>
+  </view>
+  <button class="l-soft" wx:if="{{status==='bought'}}" bindtap="expiry"><image class="l-before" src="../icons/expiry.png"/>添加到期或保修提醒</button>
+  <view class="between l-head"><view class="l-bold">{{status==='bought'?'购买时的报价':'选择要保留的方案'}}</view><view wx:if="{{status!=='bought'}}" class="l-link" bindtap="edit">修改报价</view></view>
+  <view class="l-card option {{selected===index?'picked':''}}" wx:for="{{result.rows}}" wx:key="index" bindtap="choose" data-i="{{index}}">
+   <view class="between">
+    <view class="row"><view class="badge">{{index+1}}</view><view class="l-note">{{item.size}}</view></view>
+    <view class="row l-link" wx:if="{{selected===index}}"><image class="tiny" src="../icons/check.png"/>{{status==='bought'?'已购':'已选'}}</view>
+    <view class="unselected" wx:elif="{{status!=='bought'}}"></view>
+   </view>
+   <view class="l-title product">{{item.name}}</view>
+   <view class="between costs"><view class="cost">{{item.price}}</view><text>{{item.unitText}}</text></view>
+   <view class="l-note">{{item.formula}}</view>
+   <view class="l-note" wx:if="{{item.note}}">{{item.note}}</view>
+   <view class="l-note" wx:if="{{item.usageText}}">{{item.usageText}}</view>
+   <view class="tags row" wx:if="{{status!=='bought'}}">
+    <text class="l-label" wx:if="{{result.rows.length>1 && item.low}}">总价最低</text>
+    <text class="l-label" wx:if="{{result.rows.length>1 && result.best===index}}">{{result.limit===null?'按单价优选':'预算内优选'}}</text>
+    <text class="l-label alert" wx:if="{{!item.within}}">超预算</text>
+    <text class="l-note" wx:if="{{item.diff}}">{{item.diff}}</text>
+   </view>
+  </view>
+  <view wx:if="{{status!=='bought'}}">
+   <view class="l-tip" wx:if="{{status==='wait'}}">已设 {{review}} 复盘，可在生活管家查看。</view>
+   <view class="l-tip" wx:elif="{{status==='saved'}}">已保存到购买计划。更换方案后，请再保存一次。</view>
+   <view class="l-note">只比较录入的报价，购买前请核实商品质量、规格和优惠条件。</view>
+   <view class="l-bar">
+    <view class="between pick-note"><text class="flex1 {{!result.rows[selected].within?'l-red':''}}">方案 {{selected+1}} · {{result.rows[selected].price}}{{!result.rows[selected].within?' · 超预算':''}}</text><text wx:if="{{result.rows[selected].after}}" class="{{result.rows[selected].over?'l-red':'l-green'}}">购后本月可用 {{result.rows[selected].after}}</text></view>
+    <view class="l-actions"><button class="l-soft" bindtap="save" data-action="save">保存计划</button><button class="l-soft" bindtap="save" data-action="wait">明天再看</button><button class="l-button buy" wx:if="{{result.rows[selected].total}}" bindtap="save" data-action="buy">已买，记账</button><text class="l-note" wx:else>零元无需记账</text></view>
+   </view>
+  </view>
+  <view class="l-bar l-actions" wx:else><button class="l-soft" bindtap="receipt">查看账本记录</button><button class="l-button" bindtap="another">再比一笔</button></view>
+ </block>
+</view>

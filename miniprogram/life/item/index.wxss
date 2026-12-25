@@ -1,0 +1,16 @@
+@import "../common.wxss";
+.item-top{padding-bottom:14rpx}
+.done{background:#e4f6ee;color:#10816c}
+.life-shell .task-name{font-size:36rpx;line-height:1.45;font-weight:650;margin:16rpx 0 10rpx}
+.saved-title{padding:10rpx 0 14rpx}
+.choice{display:flex;justify-content:flex-end;align-items:center}
+.choice .l-small{margin-left:14rpx}
+.all-day{margin-left:24rpx}
+.explain{padding:0 0 22rpx}
+.item-top .explain{padding-bottom:10rpx}
+.calendar{text-align:left}
+.life-shell .l-memo{height:122rpx}
+.memo{padding:24rpx 0;white-space:pre-wrap}
+.l-actions .l-button{flex:1.5}
+.l-line .unit{flex:0 0 148rpx;color:#4054c6}
+.calculate{margin-bottom:18rpx}

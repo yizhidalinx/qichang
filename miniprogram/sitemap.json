@@ -1,0 +1,9 @@
+{
+  "desc": "个人活动清单不参与公开搜索",
+  "rules": [
+    {
+      "action": "disallow",
+      "page": "*"
+    }
+  ]
+}

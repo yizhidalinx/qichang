@@ -1,0 +1,9 @@
+<view class="row-card" bindtap="open" hover-class="pressed" wx:if="{{task.id}}">
+  <view class="top">
+    <image src="/assets/scene-{{task.scene}}.png" class="badge" />
+    <view class="headline"><view class="bold">{{task.title}}</view><view class="small">{{task.tag.name}} · {{task.time}}</view></view>
+    <text class="label" style="color:{{task.tag.accent}};background:{{task.tag.tint}}">{{task.label}}</text>
+  </view>
+  <view class="track"><view class="value" style="width:{{task.progress}}%;background:{{task.tag.accent}}"></view></view>
+  <view class="top small"><view class="headline">{{task.hint}}</view><text>{{task.checked}} / {{task.total}} 项</text></view>
+</view>

@@ -1,0 +1,5 @@
+@import "../common.wxss";
+.ticker{text-align:left;gap:22rpx;}
+.icon{width:114rpx;height:106rpx;border-radius:20rpx;}
+.open{transform:rotate(90deg);}
+.ticker .h3{margin-top:6rpx;}

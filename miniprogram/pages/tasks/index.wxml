@@ -1,0 +1,31 @@
+<view class="page tasks">
+  <view class="between header">
+    <view>
+      <view class="title">我的任务</view>
+      <view class="sub" wx:if="{{!error}}">共 {{total}} 个任务 · 最近更新优先</view>
+    </view>
+    <button wx:if="{{total}}" class="primary create" bindtap="create"><image class="ico" src="/assets/plus-w.png"/>选择清单</button>
+  </view>
+  <view class="sticky" wx:if="{{!error && total}}">
+    <view class="row search">
+      <image class="ico" src="/assets/search-m.png"/>
+      <input class="flex1" value="{{keyword}}" placeholder="搜索任务、场景、物品或地点" placeholder-class="placeholder" confirm-type="search" bindinput="search" maxlength="80"/>
+      <view wx:if="{{keyword}}" class="clear" bindtap="clear" aria-role="button" aria-label="清空搜索"><image class="tiny" src="/assets/x-m.png"/></view>
+    </view>
+    <view class="between tabs">
+      <view wx:for="{{tabs}}" wx:key="id" class="row tab {{status === item.id ? 'chosen' : ''}}" data-id="{{item.id}}" bindtap="choose" aria-role="button">
+        {{item.name}}<text>{{item.count}}</text>
+      </view>
+    </view>
+  </view>
+  <task-row wx:for="{{results}}" wx:key="id" task="{{item}}"/>
+  <view class="card center empty" wx:if="{{!results.length}}">
+    <image class="illustration" mode="aspectFit" src="{{total ? '/assets/search.png' : '/assets/hero.png'}}"/>
+    <view class="section-title">{{error || (total ? '没有匹配的任务' : '创建第一份清单')}}</view>
+    <view class="sub">{{error ? '请稍后重新读取本机记录。' : (total ? '试试更短的关键词，或切换任务状态。' : '从常用模板开始，按需调整物品和数量。')}}</view>
+    <button wx:if="{{error}}" class="secondary empty-action" bindtap="refresh">重新读取</button>
+    <button wx:elif="{{total}}" class="secondary empty-action" bindtap="reset">清除筛选</button>
+    <button wx:else class="secondary empty-action" bindtap="create">选择模板</button>
+  </view>
+</view>
+<dock active="tasks"/>

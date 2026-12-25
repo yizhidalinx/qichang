@@ -1,0 +1,9 @@
+@import "../common.wxss";
+.summary,.point{text-align:left;}
+.summary .h2{margin:9rpx 0;font-size:32rpx;}
+.line{border:2rpx solid transparent;}
+.picked{border-color:#84b3a4;}
+.picked .arrow{transform:rotate(90deg);}
+.point{padding:10rpx 0 28rpx;gap:24rpx;position:relative;}
+.point .h3{margin:5rpx 0;}
+.num{width:52rpx;height:52rpx;text-align:center;line-height:52rpx;border-radius:50%;background:#e3f3ea;color:#11695c;font-size:24rpx;font-weight:700;}

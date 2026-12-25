@@ -1,0 +1,161 @@
+<template name="bookCover">
+  <view class="book-cover tone-{{book.tone}}">
+    <view class="cover-rule"></view>
+    <view class="cover-title">{{book.coverTitle}}</view>
+    <view class="cover-circle"></view>
+    <view class="cover-by cut">{{book.author}}</view>
+  </view>
+</template>
+<view class="page campus books">
+  <view class="card blank" wx:if="{{!ready}}">
+    <view class="sub">{{error || '正在整理书架…'}}</view>
+    <button wx:if="{{error}}" class="mini secondary" bindtap="refresh">重新加载</button>
+  </view>
+  <block wx:elif="{{editing}}">
+    <block wx:if="{{verified}}">
+      <view class="card form">
+        <view class="label">图书来源</view>
+        <view class="choice" wx:if="{{admin}}"><text class="{{form.source === 'peer' ? 'selected' : ''}}" data-id="peer" bindtap="selectType">同学共享</text><text class="{{form.source === 'library' ? 'selected' : ''}}" data-id="library" bindtap="selectType">学校馆藏</text></view>
+        <view class="sub" wx:else>同学共享 · 你负责核对取书码和确认归还。</view>
+        <view class="label">书名</view>
+        <input class="field" placeholder="填写书名" value="{{form.title}}" data-field="form.title" maxlength="100" bindinput="input"/>
+        <view class="label">作者</view>
+        <input class="field" placeholder="填写作者或编者" value="{{form.author}}" data-field="form.author" maxlength="80" bindinput="input"/>
+        <view class="between label"><view>ISBN <text class="muted">选填</text></view><view class="link" bindtap="scanISBN">扫码录入</view></view>
+        <input class="field" placeholder="封底条码下方的编号" value="{{form.isbn}}" data-field="form.isbn" maxlength="32" bindinput="input"/>
+        <view class="label">取书地点</view>
+        <input class="field" placeholder="校内公共地点或馆藏位置" value="{{form.location}}" data-field="form.location" maxlength="100" bindinput="input"/>
+        <view class="columns">
+          <view class="flex1"><view class="label">借期（天）</view><input class="field" type="number" value="{{form.days}}" data-field="form.days" maxlength="3" bindinput="input"/></view>
+          <view class="flex1"><view class="label">册数</view><input class="field" type="number" value="{{form.total}}" data-field="form.total" maxlength="4" bindinput="input"/></view>
+        </view>
+        <view class="label">图书说明 <text class="muted">选填</text></view>
+        <textarea class="field" value="{{form.description}}" placeholder="简介、取还时间或交接方式" data-field="form.description" maxlength="1000" bindinput="input"/>
+      </view>
+      <button class="primary" disabled="{{busy}}" bindtap="save">确认上架</button>
+    </block>
+    <button wx:else class="secondary" bindtap="identity">完成身份认证后添加</button>
+  </block>
+  <block wx:elif="{{id}}">
+    <view wx:if="{{!detail}}" class="card blank">图书已不存在或暂不可见</view>
+    <block wx:else>
+      <view class="card">
+        <view class="row feature">
+          <template is="bookCover" data="{{book:detail}}"/>
+          <view class="flex1">
+            <view class="pill">{{detail.sourceName}}</view>
+            <view class="detail-title">{{detail.title}}</view>
+            <view class="sub">{{detail.author}}</view>
+            <view class="muted" wx:if="{{detail.isbn}}">ISBN {{detail.isbn}}</view>
+          </view>
+        </view>
+        <view class="row divider">
+          <view class="metric"><view class="digit">{{detail.available}}</view><text class="muted">可借册数</text></view>
+          <view class="metric"><view class="digit">{{detail.total}}</view><text class="muted">总册数</text></view>
+          <view class="metric"><view class="digit">{{detail.days}}</view><text class="muted">借期（天）</text></view>
+        </view>
+        <view class="divider">
+          <view class="info"><image src="/assets/map-pin-m.png" class="tiny"/>取书地点 · {{detail.location}}</view>
+          <view class="info"><image src="/assets/user-m.png" class="tiny"/>提供方 · {{detail.ownerName}}</view>
+        </view>
+        <view class="detail-text" wx:if="{{detail.description}}">{{detail.description}}</view>
+      </view>
+      <block wx:if="{{managing}}">
+        <view class="card">
+          <view class="between">
+            <view class="medium">{{detail.active ? '已上架' : '已暂停预约'}}</view>
+            <button class="mini {{detail.active ? 'danger' : 'secondary'}}" bindtap="toggle">{{detail.active ? '暂停预约' : '重新上架'}}</button>
+          </view>
+          <view class="sub">待取 {{detail.reserved}} 册 · 借出 {{detail.borrowed}} 册</view>
+          <view class="between divider"><view class="medium">取书核销</view><button class="mini secondary" bindtap="scan">扫码填写</button></view>
+          <view class="row code"><input class="field flex1" maxlength="10" placeholder="输入 10 位取书码" data-field="code" value="{{code}}" bindinput="input"/><button class="mini primary" disabled="{{busy}}" bindtap="checkout">确认取书</button></view>
+        </view>
+        <view class="section-title heading">借阅登记</view>
+        <view class="choice">
+          <text class="{{filter === 'live' ? 'selected' : ''}}" data-id="live" bindtap="chooseRecords">待取与在借</text>
+          <text class="{{filter === 'all' ? 'selected' : ''}}" data-id="all" bindtap="chooseRecords">全部记录</text>
+        </view>
+        <view class="card blank sub" wx:if="{{!records.length}}">暂无对应借阅记录</view>
+        <view class="card" wx:for="{{records}}" wx:key="id">
+          <view class="between"><view class="medium">{{item.name}}</view><view class="pill {{item.color}}">{{item.label}}</view></view>
+          <view class="muted">{{item.number}}</view>
+          <view class="between divider" wx:if="{{item.time}}">
+            <text class="sub flex1">{{item.time}}</text>
+            <button class="mini secondary" wx:if="{{item.status === 'borrowed'}}" data-id="{{item.id}}" bindtap="receive">确认归还</button>
+          </view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="card" wx:if="{{detail.activeLoan}}">
+          <view class="between">
+            <view class="medium">我的借阅</view>
+            <view class="pill {{detail.activeLoan.color}}">{{detail.activeLoan.label}}</view>
+          </view>
+          <view class="hint">{{detail.activeLoan.time}}（北京时间）</view>
+          <view class="actions" wx:if="{{detail.activeLoan.status === 'reserved'}}">
+            <button class="secondary" bindtap="cancel">取消预约</button>
+            <button class="primary" bindtap="ticket">出示取书码</button>
+          </view>
+          <block wx:else>
+            <view class="hint">归还时，请由馆员或书主在图书管理中确认收书。</view>
+            <view class="actions" wx:if="{{detail.activeLoan.canRenew}}"><button class="secondary" bindtap="renew">续借 {{detail.days}} 天</button></view>
+          </block>
+        </view>
+        <block wx:elif="{{detail.canReserve}}">
+          <button class="primary" disabled="{{busy}}" bindtap="reserve">{{verified ? '立即预约' : '完成身份认证后预约'}}</button>
+          <view class="hint center">预约保留 24 小时，取书后开始计算借期。</view>
+        </block>
+        <view class="card center sub" wx:else>{{detail.status}}</view>
+        <view class="actions" wx:if="{{detail.canManage}}"><button class="secondary" bindtap="manage">管理取书与归还</button></view>
+        <block wx:if="{{records.length}}">
+          <view class="section-title heading">历史记录</view>
+          <view class="card history">
+            <view class="between past" wx:for="{{records}}" wx:key="id"><view class="muted">预约截止 {{item.timeLabel}}</view><view class="pill quiet">{{item.label}}</view></view>
+          </view>
+        </block>
+      </block>
+    </block>
+  </block>
+  <block wx:else>
+    <view class="banner">
+      <view class="shelf"><view class="spine one"></view><view class="spine two"></view><view class="spine three"></view><view class="spine four"></view></view>
+      <view class="title">校园书架</view><view class="sub">馆藏借阅，也能共享好书</view>
+    </view>
+    <view class="tabs"><view class="tab {{tab === item.id ? 'chosen' : ''}}" wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" bindtap="changeTab">{{item.name}}</view></view>
+    <view class="card" wx:if="{{tab === 'manage' && !verified}}">
+      <view class="medium">共享你的书</view><view class="hint">身份认证后即可添加图书、核对取书码并确认归还。</view>
+      <view class="actions"><button class="secondary" bindtap="identity">查看身份认证</button></view>
+    </view>
+    <block wx:else>
+      <view class="row search"><image class="ico" src="/assets/search-m.png"/><input class="flex1" value="{{keyword}}" bindinput="search" placeholder="搜索书名、作者、ISBN 或地点" confirm-type="search"/><view class="clear" wx:if="{{keyword}}" bindtap="search"><image class="tiny" src="/assets/x-m.png"/></view><view class="scan-isbn" aria-role="button" aria-label="扫码找书" bindtap="scanISBN"><image class="ico" src="/assets/scan-line.png"/></view></view>
+      <view class="choice">
+        <text wx:for="{{sources}}" wx:key="id" class="{{source === item.id ? 'selected' : ''}}" data-id="{{item.id}}" bindtap="chooseSource">{{item.name}}</text>
+      </view>
+      <view class="between heading">
+        <view class="section-title">{{tab === 'discover' ? '可选图书' : tab === 'mine' ? '借阅书目' : '管理图书'}} <text class="muted">{{rows.length}} 种</text></view>
+        <button class="mini primary" wx:if="{{tab === 'manage'}}" bindtap="publish"><image class="tiny" src="/assets/plus-w.png"/>添加图书</button>
+      </view>
+      <view class="card blank" wx:if="{{!rows.length}}">
+        <view class="sub">{{keyword || source !== 'all' ? '未找到匹配图书' : tab === 'mine' ? '暂无借阅记录' : tab === 'manage' ? '还没有上架图书' : '书架上暂时没有图书'}}</view>
+        <button class="secondary mini" wx:if="{{tab === 'mine'}}" data-id="discover" bindtap="changeTab">去找书</button>
+      </view>
+      <view class="row card" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="open" hover-class="pressed">
+        <template is="bookCover" data="{{book:item}}"/>
+        <view class="flex1">
+          <view class="top">
+            <view class="flex1 medium">{{item.title}}</view>
+            <view class="pill {{tab === 'mine' ? item.last.color : (!item.available || !item.active ? 'quiet' : '')}}">{{tab === 'mine' ? item.last.label : item.status}}</view>
+          </view>
+          <view class="sub cut by">{{item.author}} · {{item.sourceName}}</view>
+          <view class="info"><image class="tiny" src="/assets/map-pin-m.png"/><text class="cut">{{item.location}}</text></view>
+          <view class="between line">
+            <view class="muted" wx:if="{{tab === 'manage'}}">待取 {{item.reserved}} · 借出 {{item.borrowed}}</view>
+            <view class="muted" wx:elif="{{tab === 'mine' && item.last.time}}">{{item.last.time}}</view>
+            <view class="muted" wx:else>借期 {{item.days}} 天</view>
+            <image class="tiny" src="/assets/chevron-right-m.png"/>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>

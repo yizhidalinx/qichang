@@ -1,0 +1,129 @@
+<view class="yb">
+ <view class="between head">
+  <view class="h2">{{route?route.name:'我的出行'}}</view>
+  <button class="pill small" wx:if="{{route && ready}}" bindtap="overview">全部行程</button>
+  <button class="pill small" wx:else bindtap="refresh" loading="{{busy}}">刷新</button>
+ </view>
+ <view class="note space" wx:if="{{demo}}">本地演示 · 口令仅在同一份演示数据中有效。</view>
+ <view class="note space" wx:if="{{error}}">{{error}}<view class="between"><button class="act" bindtap="refresh">重新同步</button><navigator class="act" url="/pages/member/index">会员中心 ›</navigator></view></view>
+ <view class="muted space" wx:elif="{{busy && !ready}}">正在同步行程…</view>
+ <block wx:if="{{!current && ready}}">
+  <view class="explain">独自出行或与好友同行。队员主动标记到达，队内只显示编号和站点进度，不采集实时位置。</view>
+  <view class="panel join-panel">
+   <view class="h3">{{invite?'好友的邀请':'有口令，加入队伍'}}</view>
+   <view class="row code space">
+    <input class="flex1" bindinput="code" value="{{invite}}" placeholder="输入 YB 开头的口令" maxlength="48" confirm-type="done" />
+    <button class="pill dark" bindtap="join" disabled="{{busy || !invite}}">加入</button>
+   </view>
+   <view class="muted space" wx:if="{{invite}}">确认后加入队伍，再查看队长设置的集合站。</view>
+  </view>
+  <view class="panel" wx:if="{{!invite}}">
+   <picker range="{{routes}}" range-key="name" value="{{routeIndex || 0}}" bindchange="select" disabled="{{busy}}">
+    <view class="between select"><text class="over">路线</text><text class="flex1">{{route?route.name:'请选择一条路线'}}</text><image class="sm" src="/assets/yb/chevron.png"/></view>
+   </picker>
+   <block wx:if="{{route}}">
+    <picker range="{{stops}}" range-key="name" value="{{meetIndex}}" bindchange="setMeet" disabled="{{busy}}">
+     <view class="between select sep"><text class="over">集合站</text><text class="flex1">{{meet.name}}</text><image class="sm" src="/assets/yb/chevron.png"/></view>
+    </picker>
+    <view class="muted">{{meet.where}}</view>
+    <view class="note space" wx:if="{{meet.id==='fangchuan'}}">龙虎阁位于景区内，集合前请先核实换乘安排。</view>
+    <view class="actions space">
+     <button class="cta flex1" data-mode="solo" bindtap="create" disabled="{{busy}}">独自出行</button>
+     <button class="cta dark flex1" data-mode="team" bindtap="create" disabled="{{busy}}">创建队伍</button>
+    </view>
+    <view class="foot">每队最多 12 人 · 行程保留 30 天</view>
+   </block>
+   <button class="act space" wx:else bindtap="detail">先看各条路线和实景</button>
+  </view>
+  <block wx:if="{{!route && rows.length}}">
+   <view class="h3 section">我的队伍与复盘</view>
+   <button class="panel between saved" wx:for="{{rows}}" wx:key="id" data-id="{{item.id}}" bindtap="select">
+    <view class="flex1"><view class="over">{{item.type}} · 已到达 {{item.done}} / {{item.total}} 站</view><view class="h3">{{item.name}}</view></view>
+    <image class="sm" src="/assets/yb/chevron.png"/>
+   </button>
+  </block>
+ </block>
+ <block wx:if="{{route}}">
+  <view class="panel space" wx:if="{{current && !current.archived}}">
+   <view class="between">
+    <view class="flex1">
+     <view class="over">{{current.solo?'独自出行':(current.leader?'队长':'队员')+' · '+current.members.length+' 人同行'}}</view>
+     <view class="h3">{{current.solo?'我的进度':'集合 · '+meet.name}}</view>
+     <view class="muted" wx:if="{{!current.solo}}">{{meet.where}}</view>
+    </view>
+    <button class="pill" bindtap="refresh" loading="{{busy}}">刷新</button>
+   </view>
+   <view class="note space" wx:if="{{!current.solo && meet.id==='fangchuan'}}">龙虎阁位于景区内，集合前请先核实换乘安排。</view>
+   <view class="actions space" wx:if="{{!current.solo}}">
+    <button class="pill" data-id="{{meet.id}}" bindtap="locate">{{meet.geo?'打开地图':'复制地址'}}</button>
+    <picker wx:if="{{current.leader}}" range="{{stops}}" range-key="name" value="{{meetIndex}}" bindchange="setMeet" disabled="{{busy}}">
+     <view class="pill">更换集合站</view>
+    </picker>
+   </view>
+   <view class="sep">
+    <view wx:for="{{current.members}}" wx:key="seat" class="row person">
+     <view class="role">{{item.self?'我':item.leader?'队长':'队员 '+item.seat}}</view>
+     <view class="progress flex1"><view class="bar" style="width:{{item.arrived.length*100/stops.length}}%"></view></view>
+     <text>{{item.arrived.length}} / {{stops.length}} 站</text>
+    </view>
+    <view class="muted space">行程有效至 {{end}}。{{current.solo?'进度仅自己可见。':'下拉同步队伍进度，记录来自个人标记。'}}</view>
+   </view>
+   <view class="sep" wx:if="{{current.leader && !current.solo}}">
+    <block wx:if="{{current.invite}}">
+     <view class="over">队伍口令 · 有效至 {{until}}</view>
+     <view class="token">{{current.invite}}</view>
+     <view class="actions">
+      <button class="cta flex1" bindtap="copy">复制口令</button>
+      <button class="cta dark flex1" open-type="share" wx:if="{{!demo}}">邀请好友</button>
+     </view>
+    </block>
+    <view class="muted" wx:else>旧口令已过期，刷新口令后可以继续邀请。</view>
+    <button class="act space" bindtap="renew">更新口令</button>
+   </view>
+  </view>
+  <view class="panel space" wx:if="{{allDone}}">
+   <view class="over">{{stops.length}} 站已完成 · 仅本人可见</view>
+   <view class="h2">我的行程复盘</view>
+   <block wx:if="{{current.review}}">
+    <view class="text journal" user-select>{{current.review}}</view>
+    <button class="cta space" bindtap="journal">交给助手润色游记</button>
+   </block>
+   <block wx:else>
+    <textarea class="journalInput" value="{{note}}" bindinput="input" maxlength="400" placeholder="哪一站值得再去？路上有什么发现？" />
+    <view class="muted">每条路线保留最新一篇，首次完成复盘可获得成长。</view>
+    <button class="cta dark space" bindtap="review" disabled="{{busy || !note}}">保存个人复盘</button>
+   </block>
+  </view>
+  <view class="between section"><view class="h3">沿途 {{stops.length}} 站</view><button class="act" bindtap="detail">路线与来源</button></view>
+  <view class="note">{{route.note}}</view>
+  <view class="panel space" wx:if="{{markers.length}}">
+   <map class="routeMap" longitude="{{markers[0].longitude}}" latitude="{{markers[0].latitude}}" markers="{{markers}}" include-points="{{points}}" scale="{{markers.length===1?14:11}}" show-location="{{false}}" bindmarkertap="pin" bindcallouttap="pin"></map>
+   <view class="muted space">展示 {{markers.length}} 处已核对的标点。点击标点打开微信地图，其他地点可复制地址。</view>
+  </view>
+  <view class="panel space">
+   <view class="station" wx:for="{{stops}}" wx:key="id">
+    <button class="row stop" data-id="{{item.id}}" bindtap="place">
+     <view class="num {{item.done?'done':''}}">{{index+1}}</view>
+     <view class="flex1">
+      <view class="muted" wx:if="{{item.day}}">原线第 {{item.day}} 天</view>
+      <view class="h3">{{item.name}}</view>
+      <view class="muted">{{item.where}}</view>
+     </view>
+     <image class="sm" src="/assets/yb/chevron.png"/>
+    </button>
+    <view class="note space" wx:if="{{item.id==='fangchuan'}}">龙虎阁在景区内，请先到游客服务中心确认换乘。</view>
+    <view class="actions space">
+     <button class="pill" data-id="{{item.id}}" bindtap="locate">{{item.geo?'打开地图':'复制地址'}}</button>
+     <button wx:if="{{current && !current.review}}" class="pill {{item.done?'':'dark'}}" bindtap="mark" data-id="{{item.id}}" disabled="{{busy}}">{{item.done?'撤销到达':'我已到达'}}</button>
+     <text class="muted" wx:if="{{current && !current.solo && !current.archived}}">{{item.count}} 人已到</text>
+    </view>
+   </view>
+  </view>
+  <button class="cta space" bindtap="member">关注路线与查看成长</button>
+  <view class="actions space" wx:if="{{current && !current.archived}}">
+   <button class="act flex1 exit" wx:if="{{!current.solo && (!current.leader || current.members.length>1)}}" bindtap="leave">退出队伍</button>
+   <button class="act flex1 exit" wx:if="{{current.leader}}" bindtap="close">{{current.solo?'结束行程':'解散队伍'}}</button>
+  </view>
+ </block>
+ <button class="cta space" wx:if="{{!ready && error && !route}}" bindtap="detail">查看公开路线</button>
+</view>

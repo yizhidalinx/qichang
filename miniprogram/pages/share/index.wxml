@@ -1,0 +1,64 @@
+<view class="page handover">
+  <view wx:if="{{error}}" class="card blank">
+    <image class="illustration" src="/assets/alert-circle.png" />
+    <view class="section-title">本机记录读取失败</view>
+    <view class="sub">请保留本机数据，稍后重新打开。</view>
+  </view>
+  <block wx:else>
+    <view class="card overview">
+      <view class="between">
+        <view class="row overview-title"><image class="ico" src="/assets/arrow-left-right-w.png" />交接看板</view>
+        <text class="local-badge">仅本机</text>
+      </view>
+      <view class="row totals">
+        <view class="flex1"><view class="big">{{pending.length}}</view>待处理任务</view>
+        <view class="flex1"><view class="big">{{outstanding}}</view>待归还件数</view>
+        <view class="flex1"><view class="big">{{unresolved}}</view>未处理异常</view>
+      </view>
+    </view>
+    <view class="row hint"><image class="tiny" src="/assets/shield-check-m.png" /><text>选择回执发送脱敏快照，后续进度无云同步。</text></view>
+    <block wx:if="{{total}}">
+      <view class="section-title heading">待处理</view>
+      <view class="card list" wx:if="{{pending.length}}">
+        <view class="between line" wx:for="{{pending}}" wx:key="id">
+          <view class="row flex1" data-id="{{item.id}}" bindtap="openDetail" hover-class="pressed">
+            <image class="scene" src="/assets/scene-{{item.scene}}.png" mode="aspectFit" />
+            <view class="flex1">
+              <view class="name cut">{{item.title}}</view>
+              <view class="row alerts">
+                <text wx:if="{{item.outstanding}}">待还 {{item.outstanding}} 件</text>
+                <text wx:if="{{item.unresolved}}">异常 {{item.unresolved}} 个</text>
+              </view>
+            </view>
+          </view>
+          <button class="handle" data-id="{{item.id}}" bindtap="openDetail">去处理</button>
+        </view>
+      </view>
+      <view wx:else class="card row calm">
+        <image class="ico" src="/assets/check-circle-2.png" />
+        <text>没有待归还的物品或未处理的异常</text>
+      </view>
+      <view class="between heading">
+        <text class="section-title">最近回执</text>
+        <button class="link row" bindtap="allTasks">全部任务<image class="tiny" src="/assets/chevron-right.png" /></button>
+      </view>
+      <view class="card list">
+        <view class="row line" wx:for="{{recent}}" wx:key="id" data-id="{{item.id}}" bindtap="openReport" hover-class="pressed">
+          <image class="scene" src="/assets/scene-{{item.scene}}.png" mode="aspectFit" />
+          <view class="flex1">
+            <view class="name cut">{{item.title}}</view>
+            <view class="sub fine">{{item.label}} · {{item.time}}</view>
+          </view>
+          <view class="row link report-link">交接回执<image class="tiny" src="/assets/chevron-right.png" /></view>
+        </view>
+      </view>
+    </block>
+    <view wx:else class="card blank">
+      <image class="illustration" src="/assets/clipboard-list.png" />
+      <view class="section-title">还没有交接任务</view>
+      <view class="sub">新建任务后，即可跟进借还与异常，并在任一阶段分享回执。</view>
+      <button class="primary" bindtap="createTask"><image class="ico" src="/assets/plus-w.png" />选择清单</button>
+    </view>
+  </block>
+</view>
+<dock active="share" />

@@ -1,0 +1,2 @@
+@import "../common.wxss";
+.type-bar{border-radius:20rpx;background:#eff1f8;margin-bottom:30rpx;padding:6rpx}.value{font-size:54rpx;font-weight:700;gap:20rpx;padding-bottom:12rpx}.value .amount{font-size:66rpx;color:inherit;height:112rpx}.cats{display:flex;flex-wrap:wrap;gap:14rpx;margin:24rpx 0}.cats .l-chip{width:calc((100% - 42rpx) / 4);padding:18rpx 4rpx}

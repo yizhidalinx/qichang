@@ -1,0 +1,110 @@
+<view class="life-shell l-form" wx:if="{{summary.ym}}">
+ <view class="between month-row" wx:if="{{!editing}}">
+  <view class="row">
+   <button class="month-step prev-month" aria-label="上个月" disabled="{{ym===first}}" bindtap="shift" data-offset="-1"><image class="ico" src="../icons/back.png"/></button>
+   <picker mode="date" fields="month" start="{{first}}" end="{{last}}" value="{{ym}}" bindchange="pickMonth">
+    <view class="row l-title month-pick">{{monthName}}<image class="l-small" src="../icons/down.png"/></view>
+   </picker>
+   <button class="month-step next-month" aria-label="下个月" disabled="{{ym===last}}" bindtap="shift" data-offset="1"><image class="ico" src="../icons/next.png"/></button>
+  </view>
+  <button class="l-link" wx:if="{{ym!==current}}" bindtap="thisMonth">回到本月</button>
+  <text class="l-label" wx:else>本月</text>
+ </view>
+
+ <view class="l-card budget-editor" wx:if="{{editing}}">
+  <view class="between">
+   <view class="l-title">{{monthName}}预算</view>
+   <button class="l-link" bindtap="cancelBudget">取消</button>
+  </view>
+  <view class="row budget-field">
+   <text>¥</text><input class="budget-input flex1" type="digit" value="{{draft}}" maxlength="11" placeholder="输入月预算" focus="{{editing}}" bindinput="inputBudget" confirm-type="done" bindconfirm="saveBudget"/>
+  </view>
+  <view class="l-note">分别设置每个月的支出上限，收入不会自动提高预算。</view>
+  <view class="l-actions budget-actions">
+   <button class="l-remove clear-budget" wx:if="{{hasBudget}}" bindtap="clearBudget">清除预算</button>
+   <button class="l-button save-budget" bindtap="saveBudget">保存预算</button>
+  </view>
+ </view>
+
+ <view class="l-card wallet">
+  <view class="row">
+   <view class="flex1">
+    <view class="l-note">{{label}}</view>
+    <view class="focus {{focus.length>11?'compact':''}} {{over?'l-red':''}}">{{focus}}</view>
+    <button wx:if="{{!editing}}" class="row edit-budget" bindtap="editBudget">
+     {{hasBudget?'月预算 '+summary.budgetText:'设置月预算'}}
+     <image class="l-small" src="../icons/edit.png"/>
+    </button>
+   </view>
+   <image class="wallet-art" src="../art/coin.png" mode="aspectFit"/>
+  </view>
+  <view class="track" wx:if="{{hasBudget}}">
+   <view class="paid" style="width:{{paid}}%"></view>
+   <view class="reserved" style="width:{{reserved}}%"></view>
+  </view>
+  <view class="stats">
+   <view>
+    <view class="row l-note"><view class="spot paid"></view>支出</view>
+    <view class="amount">{{summary.spentText}}</view>
+   </view>
+   <view wx:if="{{ym>=current}}" bindtap="bills" class="bill-link" hover-class="pressed" aria-role="button">
+    <view class="row l-note"><view class="spot reserved"></view>待缴预留<image class="tiny" src="../icons/arrow.png"/></view>
+    <view class="amount">{{summary.reservedText}}</view>
+   </view>
+   <view>
+    <view class="l-note">收入</view>
+    <view class="amount l-green">{{summary.incomeText}}</view>
+   </view>
+   <view>
+    <view class="l-note">收支结余</view>
+    <view class="amount">{{summary.balanceText}}</view>
+   </view>
+  </view>
+  <view class="l-split l-note explainer" wx:if="{{ym===current}}">{{hasBudget?'可用额扣除支出和待缴预留。':''}}预留含逾期和本月未缴的各期账单。</view>
+  <view class="l-split l-note explainer" wx:elif="{{ym>current}}">预留按所选月份的到期账单估算，实际支出在付款记账后计入。</view>
+ </view>
+
+ <view wx:if="{{summary.breakdown.length}}" class="l-card">
+  <view class="between">
+   <view class="l-title">支出构成</view>
+   <text class="l-note">点分类筛选明细</text>
+  </view>
+  <view class="track distribution">
+   <view wx:for="{{summary.breakdown}}" wx:key="name" style="flex:{{item.pct}};background:{{item.color}}"></view>
+  </view>
+  <view class="between part {{category===item.name?'selected':''}}" wx:for="{{summary.breakdown}}" wx:key="name" data-name="{{item.name}}" bindtap="selectCategory" hover-class="pressed" aria-role="button">
+   <view class="row flex1"><view class="spot" style="background:{{item.color}}"></view>{{item.name}}<text class="l-note">{{item.pct?item.pct+'%':'低于0.1%'}}</text></view>
+   <view class="row">{{item.value}}<image class="tiny" src="../icons/{{category===item.name?'ok':'arrow'}}.png"/></view>
+  </view>
+ </view>
+
+ <view class="l-card">
+  <view class="between"><view class="l-title">收支明细</view><text class="l-note">{{count}} 笔</text></view>
+  <view class="row search-box">
+   <image class="l-small" src="../icons/search.png"/>
+   <input class="flex1" value="{{keyword}}" placeholder="搜索名称、分类或备注" maxlength="60" bindinput="search" confirm-type="search"/>
+   <button wx:if="{{keyword}}" bindtap="clearSearch" aria-label="清空搜索"><image class="l-small" src="../icons/close.png"/></button>
+  </view>
+  <view class="l-tabs">
+   <view wx:for="{{tabs}}" wx:key="id" class="l-chip {{kind===item.id?'l-active':''}}" data-kind="{{item.id}}" bindtap="tab">{{item.name}}</view>
+   <view wx:if="{{category}}" class="l-chip row" bindtap="selectCategory" data-name="{{category}}">{{category}}<image class="l-small" src="../icons/close.png"/></view>
+  </view>
+  <view class="l-empty" wx:if="{{!count}}">
+   <image src="../art/empty.png" mode="aspectFit"/>
+   <view>{{filtered?'没找到符合条件的明细':ym>current?'可提前设置预算，记账按实际发生日期':'这个月还没有收支记录'}}</view>
+   <button class="l-link" wx:if="{{filtered}}" bindtap="clearFilters">清空筛选</button>
+  </view>
+  <view wx:for="{{rows}}" wx:key="id" class="l-line entry-row" data-id="{{item.id}}" bindtap="detail" hover-class="pressed">
+   <image class="l-before" src="../icons/{{item.kind}}.png"/>
+   <view class="flex1">
+    <view class="l-bold cut">{{item.title}}</view>
+    <view class="l-note cut">{{item.meta}}</view>
+   </view>
+   <view class="entry-value l-bold {{item.kind==='in'?'l-green':''}}">{{item.amount}}</view>
+  </view>
+  <button class="l-link" wx:if="{{rows.length<count}}" bindtap="showMore">加载更多</button>
+ </view>
+ <view class="l-bar" wx:if="{{!editing}}">
+  <button class="l-button add-entry" bindtap="add"><image class="l-before" src="../icons/add-w.png"/>{{ym>current?'回本月记一笔':'记一笔'}}</button>
+ </view>
+</view>

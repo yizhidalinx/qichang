@@ -1,0 +1,42 @@
+.intro {margin:10rpx 0 24rpx;}
+.task {width:100%;text-align:left;margin-bottom:18rpx;}
+.scene {width:96rpx;height:96rpx;border-radius:24rpx;margin-right:22rpx;}
+.name {font-size:31rpx;font-weight:660;overflow-wrap:anywhere;}
+.empty {padding:64rpx 36rpx;}
+.empty-icon {width:76rpx;height:76rpx;margin:0 auto 24rpx;}
+.heading {margin-bottom:18rpx;}
+.switch {padding:14rpx 0 14rpx 26rpx;}
+.photos {padding:24rpx;}
+.ai-range{font-size:27rpx;margin:12rpx 0;padding:18rpx 20rpx;border-radius:18rpx;background:#f2f5ff;}
+.ai-range .link{max-width:68%;}
+.ai-help{margin:8rpx 0 16rpx;font-size:24rpx;}
+.ai-stop{padding:20rpx 0 4rpx;font-size:25rpx;}
+.photo-grid {width:100%;justify-content:space-between;}
+.pane {min-width:0;}
+.main-photo {width:58%;}
+.ref-photo {width:39%;}
+.photo,.capture {width:100%;max-width:100%;height:242rpx;border-radius:22rpx;}
+.capture {background:#eef2ff;border:2rpx dashed #b2c1ff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3659ed;font-weight:600;}
+.camera {width:64rpx;height:64rpx;margin-bottom:14rpx;}
+.capture.ref {background:#f6f7fb;border-color:#d7ddec;font-size:25rpx;color:#68758e;font-weight:500;}
+.ref .ico {margin-bottom:12rpx;}
+.photo-label {font-size:26rpx;min-height:74rpx;width:100%;padding:0 4rpx;font-weight:600;}
+.hint {margin:0 0 20rpx;}
+.sparkle {margin-right:14rpx;}
+.manual {background:#f2f5ff;border-radius:16rpx;color:#435d99;font-size:25rpx;padding:18rpx;}
+.manual .ico {margin-right:14rpx;}
+.result {margin-top:18rpx;color:#435d99;}
+.list-title {margin-top:38rpx;}
+.item {padding:24rpx 26rpx;margin-bottom:18rpx;}
+.expected {margin-left:18rpx;font-size:26rpx;}
+.number {font-weight:700;font-size:34rpx;}
+.advice {margin-top:16rpx;padding:16rpx 18rpx;border-radius:16rpx;background:#eef2ff;color:#334caa;font-size:25rpx;overflow-wrap:anywhere;}
+.advice-title {font-weight:630;}
+.evidence {margin-top:6rpx;}
+.reviewed {margin-top:10rpx;color:#3659ed;font-size:26rpx;}
+.reviewed .tiny {margin-right:10rpx;}
+.reviewed .link {padding:12rpx 0 12rpx 30rpx;}
+.controls {margin-top:22rpx;color:#68758e;font-size:26rpx;}
+.qty {flex:1;min-width:0;text-align:center;margin:0 14rpx;height:78rpx;min-height:78rpx;padding:8rpx;}
+.controls button.action {margin-left:24rpx;width:222rpx;min-width:202rpx;min-height:78rpx;border-radius:18rpx;font-size:27rpx;padding:8rpx;}
+.attention {background:#fff4df;color:#995019;}

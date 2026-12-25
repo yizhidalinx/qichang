@@ -1,0 +1,79 @@
+<view class="page campus teams">
+  <view wx:if="{{!ready}}" class="card blank">
+    <view class="sub">{{error || '正在读取队伍…'}}</view>
+    <button wx:if="{{error}}" class="secondary mini" bindtap="refresh">重新加载</button>
+  </view>
+  <view wx:elif="{{!event}}" class="card blank">活动已移除，请从活动详情重新进入</view>
+  <block wx:else>
+    <view wx:if="{{local}}" class="notice">演示数据 · 组队码仅供同一演示环境内的参与者使用。</view>
+    <view class="card">
+      <view class="between">
+        <text class="tag">我 · {{status}}</text>
+        <button class="link" bindtap="activity">活动详情 ›</button>
+      </view>
+      <view class="detail-title">{{event.title}}</view>
+      <view class="info">{{event.date}} · {{event.place}}</view>
+    </view>
+    <view wx:if="{{souvenir}}" class="card souvenir">
+      <view class="row"><image class="ico" src="/assets/campus-badge.png"/><text>我的到场纪念卡</text></view>
+      <view class="medium">{{event.title}}</view>
+      <view class="sub">{{event.date}} · 已签到<text wx:if="{{team && team.checked > 1}}"> · 同队共 {{team.checked}} 人到场</text></view>
+    </view>
+    <view wx:if="{{!enabled}}" class="notice">当前校园服务还未启用组队，个人报名不受影响。<navigator class="link" url="/pages/member/index">前往会员中心 ›</navigator></view>
+    <block wx:elif="{{team}}">
+      <view class="score">
+        <view class="between">
+          <text>我的队伍 · {{team.total}} 人</text>
+          <button class="link" bindtap="refresh" disabled="{{busy}}">刷新进度</button>
+        </view>
+        <view class="count">{{team.checked}}<text> / {{team.total}} 人已签到</text></view>
+        <view class="track"><view style="width:{{team.progress}}%"></view></view>
+        <text class="sub">报名通过 {{team.approved}} 人 · 待审核 {{team.pending}} 人</text>
+      </view>
+      <view class="card">
+        <view class="between"><text class="medium">队员进度</text><text class="muted">每人独立报名、签到</text></view>
+        <view wx:for="{{team.members}}" wx:key="seat" class="between divider">
+          <text class="seat">{{item.seat}}</text>
+          <view class="flex1">{{item.leader ? '队长' : '队员'}}{{item.self ? ' · 我' : ''}}</view>
+          <text class="pill {{item.status === 'pending' ? 'warning' : item.status === 'checked' ? 'success' : 'quiet'}}">{{item.label}}</text>
+          <button wx:if="{{team.open && team.leader && !item.self}}" class="link pass" bindtap="transfer" disabled="{{busy}}" data-seat="{{item.seat}}">交接</button>
+        </view>
+        <view class="hint">队员仅以编号显示。取消报名或审核未通过后会自动离队。</view>
+      </view>
+      <view wx:if="{{team.leader && team.open}}" class="card">
+        <view class="between"><text class="medium">{{team.full ? '队伍已满' : '邀请同学'}}</text><text class="muted">{{team.total}} / {{limit}} 人</text></view>
+        <block wx:if="{{team.invite}}">
+          <view class="between code">
+            <text>{{team.invite}}</text>
+            <button class="link" bindtap="copy">复制</button>
+          </view>
+          <view class="sub">组队码在活动开始时失效。只发给认识的同学，邀请不会占用名额。</view>
+        </block>
+        <view class="actions">
+          <button class="secondary" bindtap="renew" disabled="{{busy}}">{{team.invite ? '更换组队码' : '生成组队码'}}</button>
+          <button wx:if="{{team.invite && !team.full && !local}}" class="primary" open-type="share" data-invite="1">邀请好友</button>
+        </view>
+      </view>
+      <button class="secondary danger" disabled="{{busy}}" bindtap="leave">退出队伍，保留报名</button>
+    </block>
+    <view wx:elif="{{!joined}}" class="card">
+      <view class="medium">{{invite ? '收到组队邀请' : '个人报名后可组队'}}</view>
+      <view class="detail-text" wx:if="{{canRegister}}">每位队员独立报名。到活动详情确认报名，返回这里后再确认加入队伍。{{invite ? '已为你填好组队码。' : ''}}</view>
+      <view wx:else class="detail-text">当前活动暂时无法报名，可在详情查看截止时间和剩余名额。</view>
+      <button class="primary gap-top" bindtap="activity">{{canRegister ? '去活动详情报名' : '查看活动详情'}}</button>
+    </view>
+    <view wx:elif="{{closed}}" class="card">
+      <view class="medium">组队已截止</view>
+      <view class="hint">活动开始或本人签到后不再支持加入队伍。个人报名和签到记录保留。</view>
+    </view>
+    <view wx:else class="card">
+      <view class="medium">{{invite ? '确认组队邀请' : '加入同学的队伍'}}</view>
+      <view class="hint">每队最多 {{limit}} 人。组队不影响个人报名或审核结果，也可以单独参加。</view>
+      <input class="field gap-top" maxlength="16" value="{{invite}}" placeholder="输入 QD 开头的 12 位组队码" bindinput="input"/>
+      <button class="primary gap-top" disabled="{{busy || !invite}}" bindtap="join">确认加入队伍</button>
+      <view class="divider">
+        <button class="secondary" disabled="{{busy}}" bindtap="create">自己当队长，创建队伍</button>
+      </view>
+    </view>
+  </block>
+</view>

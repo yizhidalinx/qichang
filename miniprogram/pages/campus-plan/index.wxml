@@ -1,0 +1,82 @@
+<view class="page plan">
+  <view class="card center" wx:if="{{!ready}}">
+    <view class="sub">{{error || '正在读取课表…'}}</view>
+    <button wx:if="{{blocked}}" class="secondary" bindtap="back">返回</button>
+    <button wx:elif="{{error}}" class="secondary" bindtap="load">重新加载</button>
+  </view>
+  <block wx:else>
+    <view class="switch row">
+      <button class="flex1 {{form.kind === 'course' ? 'active' : ''}}" data-field="kind" data-value="course" bindtap="change">课程</button>
+      <button class="flex1 {{form.kind === 'exam' ? 'active' : ''}}" data-field="kind" data-value="exam" bindtap="change">考试</button>
+    </view>
+    <view class="paste">
+      <view class="between" bindtap="togglePaste" hover-class="pressed">
+        <view class="row"><image class="ico" src="/assets/campus-calendar.png"/>粘贴通知填表</view>
+        <text class="link">{{showPaste ? '收起' : '展开 ›'}}</text>
+      </view>
+      <block wx:if="{{showPaste}}">
+        <textarea class="field source" value="{{notice}}" maxlength="2048" bindinput="noticeInput" disabled="{{busy}}" placeholder="{{form.kind === 'exam' ? '大学英语考试 12月25日 14:00-16:00 考场：一教302 座位：18' : '高等数学 每周一 08:00-09:40 教三楼201 张老师 至1月18日'}}"/>
+        <view class="between paste-bottom">
+          <text class="muted">本机识别，每次一条</text>
+          <button class="mini primary" bindtap="fill" disabled="{{busy || !notice}}">识别并填入</button>
+        </view>
+      </block>
+      <view wx:elif="{{filled}}" class="hint">已填入识别结果，请核对日期、时间和地点后保存。</view>
+    </view>
+
+    <view class="card">
+      <view class="label">{{form.kind === 'exam' ? '考试科目' : '课程名称'}}</view>
+      <input class="field" data-field="title" value="{{form.title}}" bindinput="change" disabled="{{busy}}" maxlength="60" placeholder="{{form.kind === 'exam' ? '如 大学英语期末考试' : '如 高等数学'}}"/>
+      <view class="label">{{form.kind === 'exam' ? '考场' : '上课地点'}}</view>
+      <input class="field" data-field="place" value="{{form.place}}" bindinput="change" disabled="{{busy}}" maxlength="60" placeholder="教学楼、教室或线上会议室"/>
+    </view>
+
+    <view class="card">
+      <view class="between label">
+        <text>{{form.kind === 'exam' ? '考试日期' : form.repeat ? '首次上课日期' : '上课日期'}}</text>
+        <text class="muted">北京时间</text>
+      </view>
+      <picker mode="date" data-field="date" value="{{pickerDate}}" start="2000-01-01" end="2099-12-31" bindchange="change" disabled="{{busy}}">
+        <view class="field between"><text>{{form.date || '选择日期'}}　{{weekday}}</text><text class="arrow">›</text></view>
+      </picker>
+      <view class="row pair">
+        <view class="flex1">
+          <view class="label">开始时间</view>
+          <picker mode="time" data-field="startTime" value="{{form.startTime || '08:00'}}" bindchange="change" disabled="{{busy}}">
+            <view class="field between"><text>{{form.startTime || '请选择'}}</text><text class="arrow">›</text></view>
+          </picker>
+        </view>
+        <view class="flex1">
+          <view class="label">结束时间</view>
+          <picker mode="time" data-field="endTime" value="{{form.endTime || '09:40'}}" bindchange="change" disabled="{{busy}}">
+            <view class="field between"><text>{{form.endTime || '请选择'}}</text><text class="arrow">›</text></view>
+          </picker>
+        </view>
+      </view>
+      <block wx:if="{{form.kind === 'course'}}">
+        <view class="label">重复方式</view>
+        <view class="row repeat">
+          <button class="flex1 {{form.repeat === index ? 'selected' : ''}}" wx:for="{{repeatOptions}}" wx:key="*this" data-field="repeat" data-value="{{index}}" bindtap="change">{{item}}</button>
+        </view>
+        <block wx:if="{{form.repeat}}">
+          <view class="label between">重复截止日<text class="muted">{{count ? '共 ' + count + ' 次课' : '含当天'}}</text></view>
+          <picker mode="date" data-field="untilDate" disabled="{{busy || !form.date}}" start="{{minUntil}}" end="{{maxUntil}}" value="{{form.untilDate || minUntil}}" bindchange="change">
+            <view class="field between"><text>{{form.untilDate || (form.date ? '选择截止日' : '请先选择首次上课日期')}}</text><text class="arrow">›</text></view>
+          </picker>
+          <view class="hint" wx:if="{{editing}}">修改会应用于整组课程。</view>
+        </block>
+      </block>
+    </view>
+
+    <view class="card">
+      <view class="label">教师 <text class="muted">选填</text></view>
+      <input class="field" data-field="teacher" value="{{form.teacher}}" bindinput="change" maxlength="32" disabled="{{busy}}" placeholder="{{form.kind === 'exam' ? '如 监考教师' : '如 张老师'}}"/>
+      <view class="label">{{form.kind === 'exam' ? '座位与备注' : '备注'}} <text class="muted">选填</text></view>
+      <textarea class="field note" data-field="note" value="{{form.note}}" maxlength="180" bindinput="change" disabled="{{busy}}" placeholder="{{form.kind === 'exam' ? '如 座位 18，携带学生证和计算器' : '如 带上实验报告'}}"/>
+    </view>
+    <view class="center muted privacy">个人安排仅自己可见，保存时会检查时间冲突。</view>
+    <view class="footbar">
+      <button class="primary" disabled="{{busy}}" loading="{{busy}}" bindtap="save">{{busy ? '正在核对安排' : editing ? '保存修改' : form.kind === 'exam' ? '添加考试' : '添加课程'}}</button>
+    </view>
+  </block>
+</view>

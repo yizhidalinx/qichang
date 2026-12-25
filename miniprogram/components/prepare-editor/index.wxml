@@ -1,0 +1,44 @@
+<view class="adjust" wx:if="{{task.phase==='prepare'}}">
+  <view class="quick">
+    <button class="btn toggle" bindtap="toggle" disabled="{{busy}}">
+      <image class="ico" src="/assets/pencil-line.png"/>调整清单
+      <image class="ico chevron {{mode?'up':''}}" src="/assets/chevron-down.png"/>
+    </button>
+    <button class="btn suggest" wx:if="{{aiReady && (!mode || mode==='list')}}" bindtap="suggest" disabled="{{busy}}" loading="{{busy}}">
+      <image wx:if="{{!busy}}" class="ico" src="/assets/sparkles.png"/>{{busy?'正在检查':'AI 检查漏项'}}
+    </button>
+  </view>
+  <block wx:if="{{mode==='list'}}">
+    <view class="actions">
+      <button class="btn" bindtap="edit" data-action="info" disabled="{{busy}}">{{task.scene==='tour'?'信息与站点':'名称与说明'}}</button>
+      <button class="btn" bindtap="edit" data-action="add" disabled="{{busy}}">＋ 添加物品</button>
+    </view>
+    <scroll-view class="items" scroll-y>
+      <button class="btn line" wx:for="{{task.items}}" wx:key="id" data-index="{{index}}" bindtap="edit" disabled="{{busy}}">
+        <text class="grow">{{item.name}} × {{item.qty}}</text>
+        <text class="muted">{{item.group}}</text><image class="ico" src="/assets/chevron-right-m.png"/>
+      </button>
+    </scroll-view>
+  </block>
+  <block wx:elif="{{mode}}">
+    <block wx:if="{{mode==='info'}}">
+      <input class="field" value="{{form.title}}" data-field="title" placeholder="任务名称" maxlength="48" bindinput="change"/>
+      <input class="field" value="{{form.context}}" data-field="context" placeholder="补充说明（选填）" maxlength="120" bindinput="change"/>
+      <textarea class="field area" wx:if="{{task.scene==='tour'}}" value="{{form.stops}}" data-field="stops" placeholder="用顿号分隔站点，最多 12 站" auto-height maxlength="320" bindinput="change"/>
+    </block>
+    <block wx:else>
+      <input class="field" value="{{form.name}}" data-field="name" placeholder="物品名称" maxlength="60" bindinput="change"/>
+      <view class="fields">
+        <input class="field" type="number" value="{{form.qty}}" data-field="qty" placeholder="数量" maxlength="3" bindinput="change"/>
+        <picker class="field" range="{{labels}}" value="{{form.type}}" data-field="type" bindchange="change"><view class="line">{{labels[form.type]}}<image class="ico" src="/assets/chevron-down.png"/></view></picker>
+      </view>
+      <input class="field" value="{{form.group}}" data-field="group" placeholder="分组或原位（选填）" maxlength="24" bindinput="change"/>
+      <view class="note" wx:if="{{index>=0 && task.items[index].checked}}">修改后需要重新核对这件物品。</view>
+    </block>
+    <view class="actions">
+      <button class="btn remove" bindtap="remove" wx:if="{{mode==='item' && index>=0}}">移除</button>
+      <button class="btn" bindtap="back">取消</button>
+      <button class="btn save" bindtap="save">保存</button>
+    </view>
+  </block>
+</view>

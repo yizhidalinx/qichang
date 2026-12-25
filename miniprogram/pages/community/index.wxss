@@ -1,0 +1,11 @@
+.banner{padding:38rpx 32rpx;background:linear-gradient(120deg,#ffe8ec,#fff1e7);border-radius:36rpx;}
+.banner image{width:130rpx;height:130rpx;}
+.banner .sub{margin-top:10rpx;color:#85505d;}
+.community .section-title{margin-top:40rpx;}
+.options{display:flex;gap:16rpx;margin:24rpx 0;}
+.options button{flex:1;border-radius:22rpx;background:#fff;padding:22rpx 0;}
+.options .on{color:#9f2440;background:#ffe5ec;font-weight:600;}
+.item{padding:22rpx 0;border-bottom:2rpx solid #f0f2f6;font-weight:600;}
+.item .sub{font-weight:400;font-size:24rpx;}
+.primary{margin-top:25rpx;}
+.foot{padding:24rpx 8rpx;}

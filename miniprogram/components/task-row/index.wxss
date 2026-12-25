@@ -1,0 +1,10 @@
+.row-card{padding:30rpx;background:#fff;border-radius:28rpx;margin-bottom:22rpx;box-shadow:0 5rpx 20rpx rgba(34,54,108,.035);}
+.top{display:flex;align-items:center;}
+.badge{width:82rpx;height:82rpx;margin-right:18rpx;}
+.headline{flex:1;min-width:0;}
+.bold{font-size:31rpx;font-weight:650;margin-bottom:4rpx;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.small{color:#73809b;font-size:24rpx;}
+.label{font-size:23rpx;padding:6rpx 16rpx;border-radius:24rpx;}
+.track{border-radius:8rpx;background:#eff2f8;margin:26rpx 0 14rpx;overflow:hidden;}
+.value{height:10rpx;border-radius:8rpx;}
+.pressed{opacity:.75;}

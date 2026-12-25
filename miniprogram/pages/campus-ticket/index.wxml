@@ -1,0 +1,25 @@
+<view class="page center">
+  <view class="card ticket" wx:if="{{ready}}">
+    <text class="tag">{{demo?'演示 · ':''}}{{type}}</text>
+    <view class="title">{{title}}</view>
+    <view class="sub">请向现场工作人员出示凭证</view>
+    <view class="qr" aria-label="核销二维码">
+      <view class="qrow" wx:for="{{rows}}" wx:key="y" wx:for-item="line"><view wx:for="{{line.cells}}" wx:key="x" class="dot {{item.dark?'dark':''}}"></view></view>
+    </view>
+    <view class="ticket-code">{{code}}</view>
+    <view class="actions">
+      <button class="link" bindtap="copy" disabled="{{loading}}">复制核销码</button>
+      <button class="link" bindtap="refresh" disabled="{{loading}}">{{loading?'查验中…':'刷新状态'}}</button>
+    </view>
+    <view class="sub end">凭证仅限本人使用，请勿转发。</view>
+    <view class="sub">停留此页时每 15 秒刷新一次。</view>
+  </view>
+  <view wx:else class="card ticket">
+    <view wx:if="{{status}}" class="title {{done?'done':''}}">{{status}}</view>
+    <view wx:if="{{title}}" class="sub">{{title}}</view>
+    <view wx:if="{{error}}" class="sub">{{error}}</view>
+    <view wx:if="{{!status && !error}}" class="sub">正在查验凭证…</view>
+    <button wx:if="{{status || error}}" class="link" bindtap="refresh" disabled="{{loading}}">{{loading?'查验中…':'刷新状态'}}</button>
+    <view wx:if="{{status}}" class="sub end">返回详情查看最新记录</view>
+  </view>
+</view>

@@ -1,0 +1,47 @@
+<import src="../common.wxml"/>
+<view class="yb">
+ <view class="row head">
+  <image class="illus" src="/assets/yb/gift.jpg" mode="aspectFill" aria-label="主题插画"/>
+  <view class="flex1">
+    <view class="over">延边 · 文创导购</view>
+    <view class="h1">带一份延边回家</view>
+  </view>
+ </view>
+ <view class="explain">按公开报道找店，优先展示行程同城的作品。请向门店确认现址、价格和库存。配图为主题插画。</view>
+ <view class="between">
+  <button class="pill {{saved?'dark':''}}" bindtap="saved"><image class="sm" src="/assets/yb/heart{{saved?'-w':''}}.png"/>{{saved?'返回全部':'心愿单 · '+count}}</button>
+  <button wx:if="{{count}}" class="act" bindtap="exportList"><image class="sm" src="/assets/yb/copy.png"/>复制心愿单</button>
+  <button wx:if="{{city}}" class="act" bindtap="all">{{city}}<image class="sm" src="/assets/yb/close.png"/></button>
+ </view>
+ <view class="row finder space"><image class="ico" src="/assets/yb/search.png"/><input class="flex1" placeholder="搜文创、店名或地名" value="{{q}}" bindinput="search" confirm-type="search"/></view>
+ <scroll-view class="strip" scroll-x enhanced show-scrollbar="{{false}}">
+   <button wx:for="{{categories}}" wx:key="*this" class="filter {{tag===item?'on':''}}" data-v="{{item}}" bindtap="filter">{{item}}</button>
+ </scroll-view>
+ <view class="panel" wx:for="{{rows}}" wx:key="id">
+   <view class="between">
+    <view class="over">{{item.city}} · {{item.category}}{{item.near?' · 行程同城':''}}</view>
+    <button class="favorite {{item.liked?'dark':''}}" data-id="{{item.id}}" bindtap="like"><image class="sm" src="/assets/yb/{{item.liked?'check-w':'heart'}}.png"/>{{item.liked?'已收藏':'收藏'}}</button>
+   </view>
+   <view class="h2">{{item.name}}</view>
+   <view class="text">{{item.story}}</view>
+   <view class="muted row shopline"><image class="sm" src="/assets/yb/{{item.exhibit?'book':'shop'}}.png"/>{{item.shop}}</view>
+   <view wx:if="{{item.exhibit}}" class="stamp space">往届展品 · 未核实在售门店</view>
+   <view wx:if="{{active===item.id}}">
+    <view class="sep">
+     <view class="h3">挑选时留意</view>
+     <view class="text">{{item.tip}}</view>
+     <view class="note">{{item.channel}}</view>
+    </view>
+    <block wx:if="{{item.address}}">
+     <view class="text">{{item.address}}</view>
+     <view class="actions">
+      <button class="pill" data-value="{{item.shop}}" bindtap="copy">复制店名</button><button class="pill" data-value="{{item.address}}" bindtap="copy">复制位置</button>
+     </view>
+    </block>
+    <template is="refs" data="{{refs:item.sources}}"/>
+   </view>
+   <button class="cta space details" data-id="{{item.id}}" bindtap="expand">{{active===item.id?'收起详情':item.exhibit?'选购提示与展出记录':'去哪找 · 怎么挑'}}<image class="sm {{active===item.id?'raised':''}}" src="/assets/yb/chevron.png"/></button>
+ </view>
+ <view class="empty" wx:if="{{!rows.length}}">{{saved&&!count?'心愿单还是空的，收藏喜欢的作品吧':'当前条件下没有匹配作品'}}<button class="pill" bindtap="all">查看全部文创</button></view>
+ <view class="foot">心愿单仅保存在本机</view>
+</view>

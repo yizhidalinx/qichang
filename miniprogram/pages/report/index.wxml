@@ -1,0 +1,56 @@
+<view class="page receipt">
+  <block wx:if="{{snapshot}}">
+    <view class="row between receipt-kicker">
+      <view class="row"><image class="small" src="/assets/clipboard-list.png" />{{remote ? '分享快照' : '本机回执'}}</view>
+      <text class="sub">无云同步</text>
+    </view>
+    <view class="card ticket">
+      <view class="row between">
+        <view class="row">
+          <image class="scene" src="/assets/scene-{{snapshot.scene}}.png" mode="aspectFit" />
+          <text class="scene-name">{{sceneLabel}}</text>
+        </view>
+        <text class="tag">{{phaseLabel}}</text>
+      </view>
+      <view class="ticket-title">{{remote ? '交接回执' : title}}</view>
+      <view class="row between metric-head">
+        <view>
+          <view class="sub">本阶段已核对</view>
+          <view class="count">{{snapshot.checked}}<text> / {{snapshot.total}} 项</text></view>
+        </view>
+        <view wx:if="{{snapshot.total}}" class="percent">{{snapshot.progress}}%</view>
+      </view>
+      <view wx:if="{{snapshot.total}}" class="track"><view class="fill" style="width: {{snapshot.progress}}%;"></view></view>
+      <view wx:else class="sub">本阶段无需核对物品</view>
+      <view class="perforation"></view>
+      <view class="row figures">
+        <view class="figure">
+          <view class="row sub"><image class="small" src="/assets/arrow-left-right-m.png" />待归还</view>
+          <view class="value {{snapshot.outstanding ? 'attention' : ''}}">{{snapshot.outstanding}}<text> 件</text></view>
+        </view>
+        <view class="figure second">
+          <view class="row sub"><image class="small" src="/assets/alert-circle-m.png" />未处理异常</view>
+          <view class="value {{snapshot.unresolved ? 'attention' : ''}}">{{snapshot.unresolved}}<text> 个</text></view>
+        </view>
+      </view>
+      <view class="ticket-note" wx:if="{{snapshot.phase !== 'done'}}">任务尚未完成，此回执仅反映当前核对进度。</view>
+      <view class="ticket-note" wx:else>本次核对已完成，借还与异常均已处理。</view>
+    </view>
+    <view class="privacy">
+      <image class="small" src="/assets/shield-check-m.png" />
+      <text>{{remote ? '这是分享时的静态快照，仅供参考。后续更新需对方重新分享。' : '分享和复制只包含场景、阶段与统计数字，不包含任务名、人员、照片或清单。'}}</text>
+    </view>
+    <button class="primary" open-type="share"><image class="small" src="/assets/send-w.png" />{{remote ? '转发快照' : '分享回执'}}</button>
+    <view class="row actions">
+      <button class="secondary" bindtap="copySummary">复制摘要</button>
+      <button wx:if="{{!remote}}" class="secondary" bindtap="reuse">复用任务</button>
+      <button wx:else class="secondary" bindtap="goHome">进入齐场</button>
+    </view>
+  </block>
+  <view wx:elif="{{error}}" class="card missing">
+    <image class="scene" src="/assets/alert-circle.png" />
+    <view class="ticket-title">暂无可用回执</view>
+    <view class="sub">{{error}}</view>
+    <button class="secondary" bindtap="goHome">返回首页</button>
+  </view>
+</view>

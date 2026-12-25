@@ -1,0 +1,52 @@
+page { background:#f7f6f0; color:#123d39; }
+.listen { padding:18rpx 30rpx calc(56rpx + env(safe-area-inset-bottom)); }
+.mode-bar { margin-bottom:26rpx; }
+.modes { background:#e7ebe3; padding:6rpx; border-radius:50rpx; }
+.mode { padding:13rpx 26rpx; font-size:26rpx; font-weight:550; color:#4c6761; border-radius:50rpx; }
+.mode.active { background:#11695c; color:#fff; }
+.autoplay { color:#44655e; font-size:25rpx; }
+.autoplay switch { margin-left:12rpx; margin-right:-6rpx; zoom:.76; }
+.deck { padding:32rpx 42rpx 40rpx; border-radius:40rpx; text-align:center; color:#fffaf1; background:radial-gradient(ellipse at 50% 23%,#306955 0%,#164a41 44%,#103c37 83%); box-shadow:0 14rpx 34rpx rgba(12,59,52,.13); }
+.deck-info { color:#deeade; font-size:25rpx; font-weight:500; }
+.deck.scenic{margin-top:20rpx;padding:22rpx 32rpx 24rpx;border-radius:30rpx;}
+.scenic .track-name{font-size:34rpx;margin-top:6rpx;}
+.scenic .timeline{margin-top:10rpx;}
+.scenic .main-key{height:92rpx;width:92rpx;}
+.headset { width:32rpx; height:32rpx; margin-right:12rpx; }
+.numeral { font-variant-numeric:tabular-nums; letter-spacing:1rpx; }
+.record { width:292rpx; height:292rpx; margin:-14rpx auto 28rpx; position:relative; border-radius:50%; background:#092f29; box-shadow:0 14rpx 34rpx rgba(0,21,17,.48),0 0 0 2rpx rgba(233,238,201,.45); }
+.grooves { position:absolute; top:6rpx; left:6rpx; width:280rpx; height:280rpx; border-radius:50%; background:repeating-radial-gradient(circle,#0c362d 0,#0c362d 4rpx,#214b40 5rpx,#103f36 7rpx); }
+.grooves::after { content:''; display:block; width:100%; height:100%; border-radius:50%; background:linear-gradient(130deg,transparent 21%,rgba(238,232,183,.19) 32%,transparent 46%,transparent 58%,rgba(238,232,183,.17) 75%,transparent 82%); }
+.grooves.turn { animation:spin 12s linear infinite; }
+@keyframes spin { from { transform:rotate(0); } to { transform:rotate(360deg); } }
+.cover { position:absolute; width:222rpx; height:222rpx; top:33rpx; left:33rpx; border-radius:50%; border:2rpx solid #b9bd91; background:#e6ebdc; }
+.track-name { font-size:42rpx; font-weight:700; line-height:1.34; }
+.track-intro { font-size:26rpx; margin-top:10rpx; color:#c1d8cd; }
+.timeline { margin:26rpx 12rpx 0; }
+.times { font-size:23rpx; color:#d6e6de; min-height:36rpx; }
+.retry { font-size:25rpx; font-weight:600; color:#ffb789; }
+.controls { margin:8rpx auto 0; width:450rpx; justify-content:space-between; }
+.skip,.main-key { display:flex; align-items:center; justify-content:center; width:98rpx; height:98rpx; border-radius:50%; }
+.skip[disabled] { opacity:.4; background:transparent; }
+.skip image { width:46rpx; height:46rpx; }
+.main-key { width:118rpx; height:118rpx; background:#db693d; box-shadow:0 8rpx 20rpx rgba(0,20,16,.18); }
+.main-key image { width:52rpx; height:52rpx; }
+.transcript { margin:28rpx 0 36rpx; padding:18rpx 32rpx 30rpx; background:#fffefa; border-radius:30rpx; }
+.heading { font-size:33rpx; font-weight:650; }
+.heading-icon { width:36rpx; height:36rpx; margin-right:14rpx; }
+.source { color:#11695c; min-height:78rpx; font-size:25rpx; font-weight:550; }
+.source image { width:26rpx; height:26rpx; margin-left:6rpx; }
+.words { color:#254942; font-size:29rpx; line-height:1.9; }
+.note { margin-top:18rpx; color:#63756b; font-size:23rpx; }
+.list .heading { margin:0 12rpx 18rpx; }
+.count { font-size:25rpx; font-weight:400; color:#62776f; margin-left:20rpx; }
+.stop { padding:18rpx 24rpx 18rpx 16rpx; border-radius:24rpx; text-align:left; width:100%; }
+.stop.selected { background:#e1ede4; }
+.thumb { width:92rpx; height:92rpx; border-radius:18rpx; margin-right:24rpx; }
+.stop-title { font-size:29rpx; font-weight:600; }
+.stop-meta { font-size:24rpx; color:#526c62; margin-top:5rpx; }
+.stop-key { width:36rpx; height:36rpx; margin-left:24rpx; }
+.empty { text-align:center; margin:124rpx 24rpx; }
+.empty image { width:84rpx; height:84rpx; margin:0 auto 30rpx; }
+.tip { font-size:26rpx; color:#526c62; margin:18rpx 0 42rpx; }
+.all-key { margin:0 auto; background:#11695c; color:white; font-weight:600; padding:20rpx 40rpx; border-radius:44rpx; width:300rpx; }

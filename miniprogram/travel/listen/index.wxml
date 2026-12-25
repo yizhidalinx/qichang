@@ -1,0 +1,69 @@
+<view class="listen">
+  <view class="between mode-bar">
+    <view class="row modes">
+      <button class="mode {{!plan ? 'active' : ''}}" bindtap="changeQueue" data-mode="all">全部景点</button>
+      <button class="mode {{plan ? 'active' : ''}}" bindtap="changeQueue" data-mode="plan">我的行程</button>
+    </view>
+    <label wx:if="{{current}}" class="row autoplay">
+      连续播放<switch checked="{{continuous}}" color="#11695c" bindchange="changeContinuous" aria-label="连续播放"/>
+    </label>
+  </view>
+  <block wx:if="{{current}}">
+    <sight-view id="photos" wx:if="{{current.photoCount}}" site="{{current.id}}" opening="{{current.id===origin?opening:''}}" point="{{current.id===origin?point:0}}"/>
+    <view class="deck {{current.photoCount?'scenic':''}}">
+      <view class="between deck-info">
+        <view class="row"><image class="headset" src="/assets/yb/headphones-w.png"/>{{current.id==='changbai'?'池北区 · 安图方向':current.city}}</view>
+        <text class="numeral">{{index + 1}} / {{queue.length}}</text>
+      </view>
+      <view class="record" wx:if="{{!current.photoCount}}">
+        <view class="grooves {{status === 'playing' ? 'turn' : ''}}"></view>
+        <image class="cover" src="{{current.art}}" mode="aspectFill" aria-label="主题插画"/>
+      </view>
+      <view class="track-name">{{current.name}}</view>
+      <view class="track-intro" wx:if="{{!current.photoCount}}">{{current.spot}}</view>
+      <slider class="timeline" min="0" max="{{duration || 1}}" value="{{position}}" step="1" block-size="16" block-color="#fffaf1" backgroundColor="#507b70" activeColor="#ffab73" bindchanging="scrub" bindchange="seek" aria-label="讲解进度"/>
+      <view class="between times numeral">
+        <text>{{elapsed}}</text>
+        <text wx:if="{{status === 'loading'}}">正在载入…</text>
+        <button wx:if="{{status === 'error'}}" class="retry" bindtap="toggle">播放失败，点此重试</button>
+        <text>{{total}}</text>
+      </view>
+      <view class="row controls">
+        <button class="skip" aria-label="上一站" disabled="{{index === 0}}" bindtap="previous"><image src="/assets/yb/prev-w.png"/></button>
+        <button class="main-key" aria-label="{{status === 'playing' ? '暂停' : status === 'loading' ? '取消加载' : '播放'}}" bindtap="toggle">
+          <image wx:if="{{status === 'playing' || status === 'loading'}}" src="/assets/yb/pause-w.png"/>
+          <image wx:else src="/assets/yb/play-w.png"/>
+        </button>
+        <button class="skip" aria-label="下一站" disabled="{{index + 1 === queue.length}}" bindtap="next"><image src="/assets/yb/next-w.png"/></button>
+      </view>
+    </view>
+    <view class="transcript">
+      <view class="between">
+        <button class="row heading reader" bindtap="readStory"><image class="heading-icon" src="/assets/yb/book.png"/>大字阅读</button>
+        <button class="row source" bindtap="showPlace">景点与出处<image src="/assets/yb/chevron.png"/></button>
+      </view>
+      <view class="words">{{current.talk}}</view>
+      <view class="note">普通话合成讲解 · {{current.artLabel}}</view>
+    </view>
+    <view class="list">
+      <view class="heading">{{plan ? '行程顺序' : '收听列表'}}<text class="count">共 {{queue.length}} 站</text></view>
+      <button wx:for="{{queue}}" wx:key="id" bindtap="choose" data-index="{{index}}" class="row stop {{item.id === current.id ? 'selected' : ''}}">
+        <image class="thumb" src="{{item.art}}" lazy-load mode="aspectFill"/>
+        <view class="flex1">
+          <view class="stop-title">{{item.name}}</view>
+          <view class="stop-meta">{{item.id==='changbai'?'池北区':item.city}} · {{item.length}}{{item.id==='water'?' · 旧址照片':''}}</view>
+        </view>
+        <image wx:if="{{item.id === current.id && (status === 'playing' || status === 'loading')}}" class="stop-key" src="/assets/yb/pause.png"/>
+        <image wx:else class="stop-key" src="/assets/yb/play.png"/>
+      </button>
+    </view>
+  </block>
+  <view wx:else class="empty">
+    <image src="/assets/yb/headphones.png"/>
+    <view class="heading">{{plan ? '行程里还没有景点' : '暂无可播放的讲解'}}</view>
+    <block wx:if="{{plan}}">
+      <view class="tip">在景点详情加入行程后，就能按游览顺序收听。</view>
+      <button class="all-key" bindtap="changeQueue" data-mode="all">听全部景点</button>
+    </block>
+  </view>
+</view>

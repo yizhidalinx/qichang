@@ -1,0 +1,41 @@
+<import src="../common.wxml"/>
+<view class="yb">
+ <view class="head h1">行前查票</view>
+ <view class="explain">按来源查询入场规则，复制名称到对应平台预约，或直接电话咨询。价格和余票以售票方为准，齐场不收款。</view>
+ <view class="row finder"><image class="ico" src="/assets/yb/search.png"/><input class="flex1" value="{{q}}" bindinput="search" placeholder="查找景点或地区" confirm-type="search"/></view>
+ <view class="strip">
+   <button class="filter {{scope==='all'?'on':''}}" data-scope="all" bindtap="scope">全部地点</button>
+   <button class="filter {{scope==='plan'?'on':''}}" data-scope="plan" bindtap="scope">我的行程 · {{count}}</button>
+ </view>
+ <view class="panel" wx:for="{{rows}}" wx:key="id">
+  <button class="row ticker" data-id="{{item.id}}" bindtap="expand">
+    <image src="{{item.art}}" class="icon" mode="aspectFill" aria-label="{{item.artLabel}}"/>
+    <view class="flex1"><view class="over">{{item.city}} · {{item.keyword?'预约渠道':item.ticket.phone?'电话咨询':'入场信息'}}</view>
+     <view class="h3">{{item.name}}</view>
+     <view class="muted" wx:if="{{item.id==='water'}}">配图为 2023 年旧址</view>
+     <view class="muted" wx:if="{{item.date||item.checked}}">{{item.date}} {{item.checked?'我已核对':'待核对'}}</view>
+    </view>
+    <image class="sm {{active===item.id?'open':''}}" src="/assets/yb/chevron.png"/>
+  </button>
+  <view wx:if="{{active===item.id}}" class="sep">
+   <view class="text">{{item.ticket.info}}</view>
+   <view wx:if="{{item.keyword}}" class="note space">{{item.ticket.channel}}</view>
+   <view class="actions space">
+    <button wx:if="{{item.keyword}}" class="pill dark" data-value="{{item.keyword}}" bindtap="copy"><image class="sm" src="/assets/yb/copy-w.png"/>复制搜索名</button>
+    <button wx:if="{{item.ticket.phone}}" class="pill" data-value="{{item.ticket.phone}}" bindtap="phone"><image class="sm" src="/assets/yb/phone.png"/>{{item.ticket.phone}}</button>
+    <button class="act" data-id="{{item.id}}" bindtap="place">景点详情<image class="sm" src="/assets/yb/chevron.png"/></button>
+   </view>
+   <view class="sep">
+    <view class="h3">我的出行计划</view>
+    <view class="muted space">在售票方确认开放时间和入场要求后可做标记。仅保存在本机，不能作为门票。</view>
+    <view class="actions space">
+     <picker mode="date" start="{{today}}" value="{{item.pickerDay}}" data-id="{{item.id}}" bindchange="date"><view class="pill"><image class="sm" src="/assets/yb/date.png"/>{{item.date||'选择日期'}}</view></picker>
+     <button class="pill {{item.checked?'dark':''}}" data-id="{{item.id}}" bindtap="toggle"><image class="sm" wx:if="{{item.checked}}" src="/assets/yb/check-w.png"/>{{item.checked?'我已核对':'标记已核对'}}</button>
+     <button class="act" wx:if="{{item.date}}" data-id="{{item.id}}" bindtap="clear">清除日期</button>
+    </view>
+   </view>
+   <template is="refs" data="{{refs:item.sources}}"/>
+  </view>
+ </view>
+ <view class="empty" wx:if="{{!rows.length}}">{{q?'没有找到匹配的地点':'先在景区导览或路线推荐里添加行程'}}<button class="pill" data-scope="all" bindtap="scope">查看全部地点</button></view>
+</view>

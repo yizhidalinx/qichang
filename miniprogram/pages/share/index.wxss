@@ -1,0 +1,23 @@
+.overview { color: #fff; background: linear-gradient(112deg, #3153df 0%, #4468f5 100%); padding: 32rpx 36rpx 38rpx; }
+.overview-title { font-size: 33rpx; font-weight: 650; }
+.handover .ico, .hint .tiny { margin-right: 14rpx; }
+.local-badge { font-size: 23rpx; border-radius: 26rpx; background: rgba(255,255,255,.16); padding: 5rpx 18rpx; }
+.totals { margin-top: 36rpx; font-size: 25rpx; color: #e7edff; text-align: center; }
+.totals .flex1 + .flex1 { border-left: 2rpx solid rgba(255,255,255,.22); }
+.big { color: #fff; font-size: 52rpx; font-weight: 700; line-height: 1.25; margin-bottom: 6rpx; }
+.hint { color: #68758e; margin: 22rpx 2rpx 36rpx; font-size: 24rpx; }
+.heading { margin: 38rpx 2rpx 20rpx; }
+.list { padding: 0 28rpx; }
+.line { min-height: 144rpx; padding: 26rpx 0; }
+.line + .line { border-top: 2rpx solid #f0f2f8; }
+.scene { width: 78rpx; height: 78rpx; margin-right: 20rpx; }
+.name { font-size: 29rpx; font-weight: 600; }
+.alerts, .fine { font-size: 24rpx; margin-top: 7rpx; }
+.alerts { color: #ad580f; flex-wrap: wrap; }
+.alerts text { margin-right: 18rpx; }
+.handle { margin-left: 18rpx; color: #3659ed; background: #eef2ff; font-weight: 600; border-radius: 19rpx; padding: 16rpx 24rpx; font-size: 25rpx; }
+.calm { color: #51607f; font-size: 26rpx; }
+.report-link { margin-left: 12rpx; font-size: 25rpx; }
+.blank { text-align: center; padding: 58rpx 46rpx 48rpx; }
+.illustration { width: 92rpx; height: 92rpx; margin: 0 auto 32rpx; }
+.blank .sub { margin: 20rpx 14rpx 40rpx; }

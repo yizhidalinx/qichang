@@ -1,0 +1,8 @@
+.identities{padding-bottom:65rpx}.card{margin-bottom:22rpx;overflow-wrap:anywhere}.head{background:linear-gradient(110deg,#f0f5ff,#dce9ff)}.section-title{font-size:32rpx}.ico,.tiny{margin-right:12rpx}.sub{margin:12rpx 0 0;font-size:25rpx}.state{margin-top:21rpx;color:#3659ed;font-size:25rpx}.choices{flex-wrap:wrap;gap:14rpx;margin:24rpx 0 16rpx}.role,.action{flex:0 0 48%;padding:18rpx 0;background:#f4f6fa;text-align:center;font-size:26rpx;border-radius:18rpx;font-weight:550}.action{background:#edf2ff;color:#3659df}.reject{background:#fff2ed;color:#b04f40}.picked{background:#385aef;color:white}.link,.field,button.primary,button.secondary,.controls{margin-top:21rpx}.field{height:84rpx}.mode{color:#a26521;font-size:24rpx}.app{border-top:2rpx solid #eff1f6;padding-top:22rpx;margin-top:24rpx}.sub.center{color:#8491aa}
+.connection{color:#057963;margin-bottom:24rpx;padding:0 0 21rpx;border-bottom:2rpx solid rgba(98,130,195,.12);font-size:26rpx;font-weight:650}
+.connection .dot{width:14rpx;height:14rpx;background:#10a581;box-shadow:0 0 0 7rpx #d0f0e9;margin-right:16rpx;border-radius:50%}
+.sync{color:#3659d3;font-size:25rpx;font-weight:550}
+.code-panel{text-align:center;border-radius:22rpx;background:#eef3ff;margin-top:24rpx;padding:26rpx 8rpx}
+.code{font-family:monospace;font-size:52rpx;letter-spacing:6rpx;color:#153692;font-weight:720;white-space:nowrap}
+.valid{color:#455c90;font-size:24rpx;margin-top:8rpx}
+.sensitive{color:#9d5318;font-size:24rpx;margin-top:18rpx}

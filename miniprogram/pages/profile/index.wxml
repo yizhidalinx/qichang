@@ -1,0 +1,62 @@
+<view class="page profile">
+  <view class="qc-links">
+    <navigator url="/pages/member/index">会员中心 ›</navigator>
+    <navigator url="/pages/assistant/index"><image src="/assets/sparkles.png"/>齐场助手</navigator>
+  </view>
+  <view class="intro">
+    <view class="row identity">
+      <image class="logo" src="/assets/logo.png"/>
+      <view class="flex1">
+        <view class="title">我的齐场</view>
+        <view class="row sub"><image class="tiny" src="/assets/lock-keyhole-m.png"/>本机任务记录</view>
+      </view>
+    </view>
+    <view class="between metrics" wx:if="{{!error}}">
+      <view class="metric center" wx:for="{{metrics}}" wx:key="label">
+        <view class="number {{index > 1 && item.value ? 'warn' : ''}}">{{item.value}}</view>
+        <view class="caption">{{item.label}}</view>
+      </view>
+    </view>
+    <view class="between failure" wx:else><text>{{error}}</text><view class="link" bindtap="refresh">重试</view></view>
+  </view>
+  <view class="card intelligence">
+    <view class="between">
+      <view class="row label"><image class="ico" src="/assets/sparkles.png"/>云端 AI</view>
+      <view class="row state {{cloud ? 'online' : ''}}"><view class="dot"></view>{{cloud ? '已启用' : '未启用'}}</view>
+    </view>
+    <view class="sub">{{cloud ? '已开启云端调用。生成清单和识图需要联网，结果请逐项核实。' : '当前使用本机模式。可从模板建清单、手动清点、拍照留证和生成回执。'}}</view>
+  </view>
+  <view class="card menu">
+    <view class="section" wx:for="{{sections}}" wx:key="id">
+      <view class="between toggle" data-id="{{item.id}}" bindtap="toggle" hover-class="pressed" aria-role="button">
+        <view class="row label"><image class="ico" src="/assets/{{item.icon}}.png"/>{{item.title}}</view>
+        <view class="row">
+          <text wx:if="{{item.id === 'manage' && !error}}" class="caption">{{tasks.length}} 条</text>
+          <image class="tiny arrow {{expanded === item.id ? 'open' : ''}}" src="/assets/chevron-right-m.png"/>
+        </view>
+      </view>
+      <block wx:if="{{expanded === item.id}}">
+        <view wx:if="{{item.id === 'manage'}}" class="body">
+          <view wx:if="{{!tasks.length}}" class="sub">{{error || '本机暂无任务。'}}</view>
+          <block wx:else>
+            <view class="sub">选择要删除的单条任务，确认前请核对名称和更新时间。</view>
+            <view class="row record" wx:for="{{tasks}}" wx:key="id" wx:for-item="task">
+              <image class="badge" src="/assets/scene-{{task.scene}}.png"/>
+              <view class="flex1">
+                <view class="name">{{task.title}}</view>
+                <view class="caption">{{task.label}} · {{task.time}}</view>
+              </view>
+              <button class="remove" data-id="{{task.id}}" bindtap="removeOne" aria-label="删除{{task.title}}">删除</button>
+            </view>
+          </block>
+        </view>
+        <view class="body" wx:else>
+          <view class="line sub" wx:for="{{item.lines}}" wx:for-item="line" wx:key="*this">
+            <text class="index">{{index + 1}}</text><text class="flex1">{{line}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>
+<dock active="profile"/>

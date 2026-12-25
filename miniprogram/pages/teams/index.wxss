@@ -1,0 +1,17 @@
+@import "../campus-common.wxss";
+.teams .detail-title { margin-top:18rpx; }
+.teams .score { padding:32rpx; margin-bottom:22rpx; border-radius:30rpx; background:linear-gradient(120deg,#e6edff,#d3e3ff); color:#1d3470; font-weight:600; }
+.teams .count { margin:24rpx 0 12rpx; font-weight:750; font-size:60rpx; line-height:1.15; }
+.teams .count text { font-size:28rpx; font-weight:500; }
+.teams .score .sub { color:#4a6398; font-weight:400; }
+.teams .track { height:12rpx; background:#f6f9ff; border-radius:8rpx; margin:12rpx 0 20rpx; }
+.teams .track view { height:100%; border-radius:8rpx; background:#3659ed; }
+.teams .seat { min-width:58rpx; margin-right:18rpx; background:#eef2ff; color:#3659ed; font-weight:600; line-height:58rpx; border-radius:18rpx; text-align:center; }
+.teams .pass { margin-left:22rpx; }
+.teams .code { background:#f6f8fc; padding:20rpx; border-radius:16rpx; margin:20rpx 0; }
+.teams .code text { font-weight:700; font-size:34rpx; letter-spacing:3rpx; }
+.teams .gap-top { margin-top:26rpx; }
+.teams .souvenir { background:linear-gradient(135deg,#e1f8f2,#fafefc); color:#0e715c; border:2rpx solid #c6eee3; }
+.teams .souvenir .row { font-size:25rpx; }
+.teams .souvenir .ico { margin-right:14rpx; }
+.teams .souvenir .medium { margin:18rpx 0 8rpx; color:#173931; }

@@ -1,0 +1,37 @@
+<import src="../common.wxml"/>
+<view class="yb">
+ <view class="between head"><view class="h1">选路线</view><view class="actions"><button class="pill" bindtap="group">我的队伍</button><button class="pill" bindtap="plan"><image class="sm" src="/assets/yb/plan.png"/>行程 · {{count}}</button></view></view>
+ <view class="explain">按公开线路的站点顺序整理{{count?'，优先显示与你行程重合的路线':''}}。标注时长来自原文，仅供游览参考。</view>
+ <scroll-view class="strip" scroll-x enhanced show-scrollbar="{{false}}"><button wx:for="{{tags}}" wx:key="*this" class="filter {{tag===item?'on':''}}" data-tag="{{item}}" bindtap="choose">{{item}}</button></scroll-view>
+ <view wx:for="{{rows}}" wx:key="id" class="panel line {{opened===item.id?'picked':''}}">
+  <button class="row summary" bindtap="expand" data-id="{{item.id}}">
+   <image class="illus" mode="aspectFill" src="{{item.cover}}" aria-label="{{item.coverLabel}}"/>
+   <view class="flex1">
+    <view class="over">{{item.tag}} · {{item.stops.length}} 站{{item.match?'　行程已含 '+item.match+' 站':''}}</view>
+    <view class="h2">{{item.name}}</view><view class="muted">{{item.excerpt}}</view>
+   </view>
+   <image class="sm arrow" src="/assets/yb/chevron.png"/>
+  </button>
+  <view wx:if="{{opened!==item.id}}" class="muted space" bindtap="expand" data-id="{{item.id}}">{{item.preview}}</view>
+  <block wx:else>
+   <view class="sep">
+    <button wx:for="{{item.stops}}" wx:for-item="stop" wx:for-index="idx" wx:key="id" class="row point" data-id="{{stop.id}}" bindtap="place">
+     <view class="num">{{idx+1}}</view>
+     <view class="flex1">
+      <view class="muted">{{stop.day?'原线第 '+stop.day+' 天 · ':''}}{{stop.city}}{{stop.hours?' · 游览 '+stop.hours+' 小时':''}}</view>
+      <view class="h3">{{stop.name}}</view>
+      <view class="muted">{{stop.spot}}</view>
+     </view><image class="sm" src="/assets/yb/chevron.png"/>
+    </button>
+   </view>
+   <view class="note">{{item.note}}</view>
+   <view class="actions space">
+    <button class="cta flex1" bindtap="group" data-id="{{item.id}}">组队出行</button>
+    <button class="cta flex1" bindtap="follow" data-id="{{item.id}}">关注路线</button>
+   </view>
+   <template is="refs" data="{{refs:item.sources}}"/>
+   <button class="cta dark space" bindtap="append" data-id="{{item.id}}">{{item.match===item.stops.length?'已加入 · 查看行程':count?'追加未加入的 '+(item.stops.length-item.match)+' 站':'整条加入行程'}}</button>
+   <view class="foot" wx:if="{{count}}">保留原有顺序，站点不重复，可在行程中调整。</view>
+  </block>
+ </view>
+</view>

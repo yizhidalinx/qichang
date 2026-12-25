@@ -1,0 +1,7 @@
+<view wx:if="{{story}}" class="reader">
+ <view class="between"><text>{{story.id==='changbai'?'池北区':story.city}} · {{story.tag}}</text><button bindtap="change">{{large?'普通字号':'放大字号'}}</button></view>
+ <view class="headline">{{story.name}}</view>
+ <view class="abstract">{{story.spot}}</view>
+ <view class="prose {{large?'large':''}}" user-select>{{story.talk}}</view>
+ <button class="return" bindtap="back">返回播放器</button>
+</view><navigator wx:else class="return" url="/travel/listen/index" open-type="redirect">前往语音讲解</navigator>

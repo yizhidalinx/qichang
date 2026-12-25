@@ -1,0 +1,41 @@
+<view class="home page">
+  <view style="height:{{top}}px;"></view>
+  <view class="row brand" style="height:{{bar}}px">
+    <image src="/assets/logo.png" class="logo" /><text>齐场</text><text class="ai">AI</text>
+    <navigator class="stamp" url="/pages/member/index">{{rehearsal?'本机演示 · 会员':'会员中心'}} ›</navigator>
+  </view>
+  <view class="hero">
+    <view class="halo"></view><image class="hero-img" src="/assets/hero.png" mode="aspectFit"/>
+    <view class="caption">
+      <view class="hero-title">今天<text class="dot">，</text><view>去哪儿<text class="dot">？</text></view></view>
+      <view class="intro">查活动 · 排行程 · 帮你比价</view>
+    </view>
+    <navigator class="ask row" url="/pages/assistant/index" hover-class="pressed" aria-role="button">
+      <image src="/assets/sparkles.png" class="ico"/>
+      <text class="flex1">问齐场助手，周末有什么活动？</text>
+      <view class="circle"><image class="ico" src="/assets/arrow-right-w.png"/></view>
+    </navigator>
+  </view>
+  <view class="heading between"><text class="section-title">选择场景</text><navigator class="link" url="/pages/member/index?tab=feed">关注动态 ›</navigator></view>
+  <view class="scenes between">
+    <view class="scene scene-{{item.id}}" wx:for="{{scenes}}" wx:key="id" data-scene="{{item.id}}" bindtap="start" hover-class="pressed" aria-role="button">
+      <image class="scene-img" src="/assets/scene-{{item.id}}.png"/><text>{{item.name}}</text>
+    </view>
+  </view>
+  <view class="between heading" wx:if="{{count}}">
+    <view class="row section-title">进行中的任务<text class="bubble">{{count}}</text></view>
+    <view class="row more" bindtap="tasks">全部任务<image class="tiny" src="/assets/chevron-right-m.png" /></view>
+  </view>
+  <task-row wx:for="{{ongoing}}" wx:key="id" task="{{item}}"/>
+  <view class="between heading"><text class="section-title">常用模板</text><button class="link" bindtap="start">一句话建清单 ＋</button></view>
+  <view class="quick between">
+    <view wx:for="{{quick}}" wx:key="id" class="quick-card {{item.scene}}" data-tpl="{{item.id}}" bindtap="start" hover-class="pressed">
+      <view class="between"><view class="qt">{{item.title}}</view><image class="tiny" src="/assets/arrow-up-right-m.png"/></view>
+      <view class="desc">{{item.subtitle}}</view>
+      <view class="sample" wx:if="{{item.id==='campus'}}"><text>找活动</text><text>借好书</text></view>
+      <view class="sample" wx:else><text>卡包</text><text>雨伞</text><text>+3</text></view>
+    </view>
+  </view>
+  <view wx:if="{{!count}}" class="between shortcuts" bindtap="tasks" hover-class="pressed"><image class="ico" src="/assets/history.png"/><view class="flex1">查看我的任务记录</view><image class="tiny" src="/assets/chevron-right-m.png"/></view>
+</view>
+<dock active="home"/>

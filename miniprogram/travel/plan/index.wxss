@@ -1,0 +1,9 @@
+@import "../common.wxss";
+.station{text-align:left;gap:22rpx;}
+.planboard{background:#105e54;color:#fff;padding:28rpx;border-radius:28rpx;margin-bottom:22rpx;}
+.planboard .act{color:white;}
+.portrait{width:112rpx;height:112rpx;border-radius:20rpx;}
+.move{width:63rpx;height:68rpx;display:flex;align-items:center;justify-content:center;}
+.move[disabled]{opacity:.22;}
+.blank{width:270rpx;height:212rpx;border-radius:120rpx 120rpx 22rpx 22rpx;}
+.station .h3{margin-top:8rpx;}

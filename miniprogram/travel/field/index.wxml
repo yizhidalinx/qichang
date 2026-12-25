@@ -1,0 +1,29 @@
+<view class="viewer" wx:if="{{photo}}">
+  <view class="stage" style="height:{{height}}rpx">
+    <scroll-view wx:if="{{!broken}}" scroll-x="{{wide}}" scroll-left="{{left}}" scroll-with-animation enhanced show-scrollbar="{{false}}" class="viewport" style="height:{{height}}rpx">
+      <view class="frame" style="width:{{width}}rpx;height:{{height}}rpx">
+        <image class="landscape" src="{{photo.src}}" data-key="{{photo.key}}" binderror="photoError" bindtap="zoom" aria-label="{{photo.title}}，点开大图"/>
+        <button wx:for="{{photo.points}}" wx:key="label" class="pin pin{{index}} {{index===active?'chosen':''}}" style="left:{{item.x}}%;top:{{item.y}}%" bindtap="focus" data-n="{{index}}" aria-label="{{item.label}}">
+          <text>{{index+1}}</text>
+        </button>
+      </view>
+    </scroll-view>
+    <button wx:else class="broken" bindtap="zoom">预览图未载入 · 点此打开大图</button>
+    <view class="stamp">{{site==='water'?'旧址':wide?'左右滑动':'实拍'}} · {{photo.year}}</view>
+    <button class="zoom" bindtap="zoom"><image src="/assets/yb/search.png"/>看大图</button>
+  </view>
+  <view class="details">
+   <view class="head"><view>{{photo.title}}</view><text wx:if="{{frames.length>1}}">{{photoIndex+1}} / {{frames.length}}</text></view>
+   <view class="frames" wx:if="{{frames.length>1}}">
+    <button wx:for="{{frames}}" wx:key="key" class="select select{{index}} {{index===photoIndex?'current':''}}" data-n="{{index}}" bindtap="change" aria-label="查看{{item.title}}">
+     <image src="{{item.src}}" mode="aspectFill"/>
+    </button>
+    <view class="hint">点小图换视角</view>
+   </view>
+   <view class="labels">
+    <button wx:for="{{photo.points}}" wx:key="label" class="target target{{index}} {{index===active?'active':''}}" data-n="{{index}}" bindtap="focus">{{index+1}}　{{item.label}}</button>
+   </view>
+   <view class="story">{{photo.points[active].text}}</view>
+   <button class="byline" bindtap="credit"><text>摄影 {{photo.author}} · {{photo.license}}</text><text class="source">查看出处 ›</text></button>
+  </view>
+</view>

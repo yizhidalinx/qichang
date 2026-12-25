@@ -1,0 +1,104 @@
+<view class="page" wx:if="{{ready}}">
+  <block wx:if="{{!current}}">
+    <view class="title">选择核对任务</view>
+    <view class="sub intro">{{reason || '选择准备中或进行中的任务，与清单逐项对照。'}}</view>
+    <button class="card task row" wx:for="{{tasks}}" wx:key="id" data-id="{{item.id}}" bindtap="select">
+      <image class="scene" src="/assets/scene-{{item.scene}}.png" mode="aspectFill"/>
+      <view class="flex1">
+        <view class="name cut">{{item.title}}</view>
+        <view class="sub">{{item.stage}} · {{item.count}} 项物品</view>
+      </view>
+      <image class="ico" src="/assets/chevron-right-m.png"/>
+    </button>
+    <view class="card center empty" wx:if="{{!tasks.length}}">
+      <image class="empty-icon" src="/assets/clipboard-list.png"/>
+      <view class="section-title">暂无可核对的任务</view>
+      <view class="sub intro">先创建清单，再拍摄需要核对的物品。</view>
+    <button class="primary" bindtap="createTask">选择清单</button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="between heading">
+      <view class="section-title flex1 cut">{{current.title}}</view>
+      <button class="link switch" disabled="{{!!busy}}" bindtap="select">切换任务</button>
+    </view>
+    <block wx:if="{{rows.length}}">
+      <view class="card photos">
+        <view class="row photo-grid">
+          <view class="pane main-photo">
+            <image wx:if="{{current.path}}" class="photo" src="{{current.path}}" mode="aspectFill" data-path="{{current.path}}" bindtap="preview"/>
+            <view wx:else class="capture" aria-role="button" hover-class="pressed" bindtap="choose" data-key="check" aria-disabled="{{!!busy}}">
+              <image class="camera" src="/assets/camera.png"/>
+              <text>拍摄当前物品</text>
+            </view>
+            <view class="between photo-label" aria-role="button" hover-class="pressed" data-key="check" aria-disabled="{{!!busy}}" bindtap="choose">
+              <text>实拍照</text><text class="link">{{current.path ? '补拍' : '拍摄'}}</text>
+            </view>
+          </view>
+          <view class="pane ref-photo">
+            <image wx:if="{{current.baseline}}" class="photo" src="{{current.baseline}}" mode="aspectFill" data-path="{{current.baseline}}" bindtap="preview"/>
+            <view wx:else class="capture ref" aria-role="button" hover-class="pressed" data-key="baseline" bindtap="choose" aria-disabled="{{!!busy}}">
+              <image class="ico" src="/assets/image-m.png"/>
+              <text>选填</text>
+            </view>
+            <view class="between photo-label" aria-role="button" hover-class="pressed" data-key="baseline" aria-disabled="{{!!busy}}" bindtap="choose">
+              <text>物品基准</text><text class="link">{{current.baseline ? '更换' : '添加'}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="sub hint">将物品摊开，尽量避免遮挡。可添加物品齐全时的照片作对照。</view>
+        <block wx:if="{{enabled}}">
+          <picker wx:if="{{rows.length > 1}}" range="{{ranges}}" value="{{focus}}" bindchange="changeRange" disabled="{{!!busy}}">
+            <view class="between ai-range"><text>核对范围</text><text class="link cut">{{ranges[focus]}}　›</text></view>
+          </picker>
+          <view wx:if="{{rows.length > 1 && !focus}}" class="sub ai-help">只拍了一种物品？选择单项可减少等待。</view>
+          <button class="primary" disabled="{{!!busy || !current.path}}" loading="{{busy === 'ai'}}" bindtap="inspect">
+            <image wx:if="{{busy !== 'ai'}}" class="ico sparkle" src="/assets/sparkles-w.png"/>
+            {{busy === 'ai' ? '正在核对照片' : (current.baseline ? 'AI 双图核对' : 'AI 看图核对')}}
+          </button>
+          <button wx:if="{{busy === 'ai'}}" class="link ai-stop" bindtap="stopWaiting">停止等待，改用手动清点</button>
+          <view class="sub result" wx:if="{{result}}">{{result}}</view>
+        </block>
+        <view wx:else class="row manual">
+          <image class="ico" src="/assets/clipboard-list.png"/>
+          <view class="flex1">手动核对 · 云端 AI 未启用，照片仅保存在本机。</view>
+        </view>
+      </view>
+      <view class="between list-title">
+        <view class="section-title">物品清点</view>
+        <view class="tag">已核对 {{checked}} / {{rows.length}}</view>
+      </view>
+      <view class="sub intro">应见数已扣除借出未还和已发放的物品。没看到请填 0，看不清可补拍。</view>
+      <view class="card item" wx:for="{{rows}}" wx:key="id">
+        <view class="between">
+          <view class="name flex1">{{item.name}}</view>
+          <view class="expected">应见 <text class="number">{{item.qty}}</text> 件</view>
+        </view>
+        <view class="sub" wx:if="{{item.note}}">{{item.note}}</view>
+        <view wx:if="{{item.label}}" class="advice {{item.label === '齐全' ? '' : 'attention'}}">
+          <view class="advice-title">AI 初判{{item.label}} · {{item.suggestion}}</view>
+          <view class="evidence">{{item.evidence}}</view>
+        </view>
+        <view wx:if="{{item.checked}}" class="between reviewed">
+          <view class="row"><image class="tiny" src="/assets/check-circle-2.png"/> 已核对</view>
+          <button class="link" disabled="{{!!busy}}" data-index="{{index}}" data-undo="1" bindtap="record">重新清点</button>
+        </view>
+        <view class="row controls" wx:else>
+          <text>实见</text>
+          <input class="field qty" type="number" maxlength="9" placeholder="填数量" value="{{item.value}}" disabled="{{!!busy}}" data-index="{{index}}" bindinput="edit"/>
+          <text>件</text>
+          <button class="secondary action {{item.diff ? 'attention' : ''}}" data-index="{{index}}" disabled="{{!!busy || item.value === ''}}" bindtap="record">{{item.button}}</button>
+        </view>
+      </view>
+    </block>
+    <view class="card empty center" wx:else>
+      <view class="section-title">当前没有物品清点项</view>
+      <view class="sub intro">场地复位请在任务详情中核对。</view>
+    </view>
+    <view class="footbar">
+      <button class="primary" bindtap="detail" disabled="{{!!busy}}">
+        {{unresolved ? '查看任务并处理 ' + unresolved + ' 个异常' : '返回任务详情'}}
+      </button>
+    </view>
+  </block>
+</view>

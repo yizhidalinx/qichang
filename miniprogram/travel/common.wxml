@@ -1,0 +1,11 @@
+<template name="refs">
+ <view class="space">
+  <view class="muted" style="margin-bottom:12rpx">资料来源 · 复制链接后在浏览器阅读</view>
+  <button class="between source" wx:for="{{refs}}" wx:key="url" data-value="{{item.url}}" bindtap="copy">
+    <view class="flex1"><view class="srcname">{{item.title}}</view>
+     <view class="muted">{{item.org}} {{item.date}}</view><view class="muted">{{item.for}}</view>
+    </view>
+    <view class="act"><image class="sm" src="/assets/yb/copy.png"/>链接</view>
+  </button>
+ </view>
+</template>

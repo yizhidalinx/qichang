@@ -1,0 +1,17 @@
+<view class="life-shell l-form" wx:if="{{ready}}">
+ <view class="l-tip" wx:if="{{hint}}">{{hint}}</view>
+ <view class="l-card">
+  <view class="row type-bar" wx:if="{{!locked}}"><view wx:for="{{types}}" wx:key="id" data-kind="{{item.id}}" bindtap="type" class="flex1 l-chip {{form.kind===item.id?'l-active':''}}">{{item.name}}</view></view>
+  <view class="l-note">{{locked?'实际支付':form.kind==='out'?'支出金额':'收入金额'}}（元）</view>
+  <view class="row value {{form.kind==='in'?'l-green':'l-blue'}}"><text>¥</text><input class="flex1 amount" type="digit" value="{{form.amount}}" maxlength="11" placeholder="0.00" data-key="amount" bindinput="field"/></view>
+  <view class="l-line l-split"><text>名称</text><input class="entry-name" value="{{form.title}}" placeholder="留空使用「{{form.category}}」" maxlength="48" data-key="title" bindinput="field"/></view>
+  <view class="l-line l-split"><text>日期</text><picker mode="date" end="{{today}}" value="{{form.date}}" data-key="date" bindchange="field">{{form.date}}　›</picker></view>
+ </view>
+ <view class="l-card">
+  <view class="l-bold">收支分类</view>
+  <view class="cats"><view wx:for="{{cats}}" wx:key="*this" class="l-chip {{form.category===item?'l-active':''}}" bindtap="category" data-cat="{{item}}">{{item}}</view></view>
+  <textarea value="{{form.note}}" placeholder="备注（选填）" class="l-memo l-split" maxlength="160" data-key="note" bindinput="field"/>
+ </view>
+ <button class="l-remove" wx:if="{{form.id}}" bindtap="remove">删除记录</button>
+ <view class="l-bar"><button class="l-button save" bindtap="save">{{confirm}}</button></view>
+</view>

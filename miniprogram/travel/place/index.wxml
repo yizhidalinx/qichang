@@ -1,0 +1,64 @@
+<import src="../common.wxml"/>
+<view wx:if="{{p}}" class="yb docked">
+ <view class="intro row" wx:if="{{!p.photoCount}}">
+  <view class="flex1">
+   <view class="over">{{p.city}}　/　{{p.tag}} · 主题插画</view>
+   <view class="h1">{{p.name}}</view>
+   <view class="muted">{{p.spot}}</view>
+  </view>
+  <image class="scene" src="{{p.art}}" mode="aspectFill" aria-label="主题插画"/>
+ </view>
+ <sight-view id="photos" wx:if="{{p.photoCount}}" site="{{p.id}}" bind:frame="frame"/>
+ <view wx:else class="panel">
+   <view class="h3">到现场看什么</view><view class="text">{{observation}}</view>
+   <view class="sep" wx:if="{{p.report}}">
+     <view class="over">实景图文 · {{p.report.org}}</view>
+     <view class="text">{{p.report.title}}</view>
+     <button class="cta report-link" bindtap="copy" data-value="{{p.report.url}}"><image class="sm" src="/assets/yb/copy.png"/>复制原文链接</button>
+     <view class="muted space">在浏览器打开链接，查看报道中的现场照片。</view>
+   </view>
+ </view>
+ <view class="note" wx:if="{{p.id==='water'}}">照片记录搬迁前的早市。现址在参花街 2599 号，请按新地址出发。</view>
+ <view class="note" wx:if="{{p.id==='fangchuan'}}">地图标点为景区内的龙虎阁，请先到游客服务中心确认换乘方式。</view>
+ <view class="actions guide-actions">
+   <button class="cta dark flex1 listen" bindtap="listen"><image class="sm" src="/assets/yb/play-w.png"/>听讲解 · {{p.seconds}} 秒</button>
+   <button class="cta flex1 locate" bindtap="map"><image class="sm" src="/assets/yb/{{p.geo?'pin':'copy'}}.png"/>{{p.geo?'打开地图':'复制地址'}}</button>
+ </view>
+ <view class="panel line" wx:if="{{path && path.total>1}}">
+  <view class="between"><view class="over">{{path.name}}</view><view class="muted">第 {{path.position}} / {{path.total}} 站</view></view>
+  <view class="between steps">
+    <button class="act prev" wx:if="{{path.prev}}" data-dir="prev" bindtap="move">‹ 上一站{{!path.next?' · '+path.prev.name:''}}</button>
+    <button class="act next" wx:if="{{path.next}}" data-dir="next" bindtap="move">{{path.next.day||'下一站 · '}}{{path.next.name}} ›</button>
+  </view>
+ </view>
+ <view class="panel">
+  <view class="h3">{{p.spot}}</view>
+  <view class="text">{{p.talk}}</view>
+  <view class="muted">普通话合成讲解 · 文末附资料来源</view>
+ </view>
+ <view class="panel">
+   <view class="between"><view class="h3">到达方式</view><button class="act" bindtap="copy" data-value="{{p.address}}"><image class="sm" src="/assets/yb/copy.png"/>复制地址</button></view>
+   <view class="text">{{p.address}}</view>
+   <button wx:if="{{p.geo}}" class="cta space" bindtap="map"><image class="sm" src="/assets/yb/pin.png"/>地图查看 · {{p.geo.name}}</button>
+   <view wx:else class="muted">尚未核实地图标点，可复制地址在地图中核对。</view>
+ </view>
+ <view class="panel">
+  <view class="h3">入场与预约</view><view class="text">{{p.ticket.info}}</view>
+  <button class="cta" bindtap="tickets"><image class="sm" src="/assets/yb/pass.png"/>查看票务与出行日期<image class="sm" src="/assets/yb/chevron.png"/></button>
+ </view>
+ <view class="panel" wx:if="{{lines.length}}">
+  <view class="h3">经过这里的路线</view>
+  <button wx:for="{{lines}}" wx:key="id" class="between sep related" data-id="{{item.id}}" bindtap="openRoute">
+   <view class="flex1">{{item.name}}<view class="muted">{{item.excerpt}}</view></view>
+   <image class="ico" src="/assets/yb/chevron.png"/>
+  </button>
+ </view>
+ <button wx:if="{{goods}}" class="panel between related" bindtap="shop">
+  <image class="gift" mode="aspectFill" src="/assets/yb/gift.jpg"/><view class="flex1"><view class="h3">{{p.city}}文创</view><view class="muted">{{goods}} 款有门店报道，查看选购提示</view></view><image class="ico" src="/assets/yb/chevron.png"/>
+ </button>
+ <view class="panel"><template is="refs" data="{{refs:p.sources}}"/></view>
+ <view class="deck">
+  <button class="cta" bindtap="plan"><image class="ico" src="/assets/yb/plan.png"/>我的行程</button>
+  <button class="cta dark flex1" bindtap="add"><image class="ico" src="/assets/yb/{{saved?'check':'add'}}-w.png"/>{{saved?'已加入 · 查看行程':'加入行程'}}</button>
+ </view>
+</view><view wx:else class="yb empty">未收录这个地点<navigator url="/travel/home/index" class="pill">返回景区导览</navigator></view>

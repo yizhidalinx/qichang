@@ -1,0 +1,36 @@
+<view class="yb">
+ <view class="between"><view class="h1">我的行程</view><button class="pill" bindtap="explore"><image class="sm" src="/assets/yb/add.png"/>添加景点</button></view>
+ <view class="explain">行程仅保存在本机，最多 12 站。顺序可手动调整。</view>
+ <block wx:if="{{rows.length}}">
+  <view class="planboard">
+    <view class="between"><view class="h2">{{rows.length}} 个站点</view><button class="act" bindtap="copy"><image class="sm" src="/assets/yb/copy-w.png"/>复制行程</button></view>
+    <view class="space actions">
+      <button class="cta flex1" bindtap="listen"><image src="/assets/yb/headphones.png" class="sm"/>按顺序听</button>
+      <button class="cta flex1" bindtap="pass">票务核对 {{marked}}/{{rows.length}}</button>
+    </view>
+  </view>
+  <view class="panel" wx:for="{{rows}}" wx:key="id">
+   <button class="row station" bindtap="place" data-id="{{item.id}}">
+    <image class="portrait" src="{{item.art}}" mode="aspectFill" aria-label="{{item.artLabel}}"/>
+    <view class="flex1"><view class="over">第 {{index+1}} 站 · {{item.city}} · {{item.artLabel}}</view><view class="h3">{{item.name}}</view></view>
+    <image class="sm" src="/assets/yb/chevron.png"/>
+   </button>
+   <view class="between sep">
+     <button class="act" data-id="{{item.id}}" bindtap="pass"><image src="/assets/yb/date.png" class="sm"/>{{item.date||'选择日期'}} · {{item.checked?'已核对':'待核对'}}</button>
+     <view class="row">
+      <button class="move" aria-label="上移" bindtap="edit" data-id="{{item.id}}" data-delta="-1" disabled="{{index===0}}"><image src="/assets/yb/up.png" class="sm"/></button>
+      <button class="move" aria-label="下移" bindtap="edit" data-id="{{item.id}}" data-delta="1" disabled="{{index===rows.length-1}}"><image src="/assets/yb/down.png" class="sm"/></button>
+      <button class="move" aria-label="移出" bindtap="remove" data-id="{{item.id}}"><image src="/assets/yb/remove.png" class="sm"/></button>
+     </view>
+   </view>
+  </view>
+  <button class="cta dark" bindtap="gear"><image class="ico" src="/assets/yb/list-w.png"/>按行程创建物品清单</button>
+  <view class="foot">站点将带入齐场，保存前可编辑随行物品。</view>
+ </block>
+ <view class="panel empty" wx:else>
+   <image class="blank" src="/assets/yb/river.jpg" mode="aspectFill" aria-label="主题插画"/>
+   <view class="h3">还没有添加景点</view>
+   <view class="muted">从推荐路线开始，也可以自己挑选。</view>
+   <button class="cta dark" bindtap="routes">去选一条路线</button>
+ </view>
+</view>

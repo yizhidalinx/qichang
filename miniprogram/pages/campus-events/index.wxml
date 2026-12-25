@@ -1,0 +1,163 @@
+<view class="page campus events">
+  <view wx:if="{{!ready}}" class="card blank">
+    <view class="sub">{{error || '正在读取活动…'}}</view>
+    <button wx:if="{{error}}" class="mini secondary" bindtap="refresh">重新加载</button>
+  </view>
+  <block wx:elif="{{editing}}">
+    <view class="card form" wx:if="{{canPublish}}">
+      <view class="label">活动海报 <text class="muted">选填 · 建议横图</text></view>
+      <image wx:if="{{form.poster}}" class="cover" mode="aspectFill" src="{{form.poster}}" bindtap="choosePoster"/>
+      <button wx:else class="secondary" bindtap="choosePoster" loading="{{picking}}"><image class="ico" src="/assets/image.png"/>从相册选择</button>
+      <button wx:if="{{form.poster}}" class="link" bindtap="removePoster">移除海报</button>
+      <view class="label">活动名称</view>
+      <input class="field" placeholder="给活动起个名字" value="{{form.title}}" maxlength="60" data-field="form.title" bindinput="input"/>
+      <view class="columns">
+        <view class="flex1"><view class="label">活动类型</view><input class="field" placeholder="如 社团招新" maxlength="20" value="{{form.category}}" data-field="form.category" bindinput="input"/></view>
+        <view class="flex1"><view class="label">报名名额</view><input class="field" type="number" maxlength="5" value="{{form.capacity}}" data-field="form.capacity" bindinput="input"/></view>
+      </view>
+      <view class="label">活动地点</view>
+      <input class="field" placeholder="楼栋、教室或集合点" maxlength="80" value="{{form.place}}" data-field="form.place" bindinput="input"/>
+      <view class="hint">以下均为北京时间</view>
+      <view wx:for="{{times}}" wx:key="id">
+        <view class="label">{{item.name}}</view>
+        <view class="columns">
+          <picker class="flex1" mode="date" value="{{form[item.id].date}}" bindchange="input" data-field="form.{{item.id}}.date"><view class="field inline">{{form[item.id].date}}<image class="tiny" src="/assets/chevron-down-m.png"/></view></picker>
+          <picker class="flex1" mode="time" value="{{form[item.id].time}}" bindchange="input" data-field="form.{{item.id}}.time"><view class="field inline">{{form[item.id].time}}<image class="tiny" src="/assets/chevron-down-m.png"/></view></picker>
+        </view>
+      </view>
+      <view class="between divider"><view class="medium">报名需审核</view><switch checked="{{form.review}}" color="#3659ed" data-field="form.review" bindchange="input"/></view>
+      <view class="label">活动介绍</view>
+      <textarea class="field" placeholder="活动安排、参加条件、注意事项" maxlength="500" value="{{form.description}}" bindinput="input" data-field="form.description"/>
+    </view>
+    <button class="primary" wx:if="{{canPublish}}" disabled="{{busy || picking}}" bindtap="save">发布活动</button>
+    <button wx:else class="secondary" bindtap="identity">查看负责人认证</button>
+  </block>
+
+  <block wx:elif="{{id}}">
+    <view wx:if="{{!detail}}" class="card blank">活动已不存在或暂不可见</view>
+    <block wx:else>
+      <view class="card event-summary">
+        <image class="cover" mode="aspectFill" src="{{detail.poster}}" wx:if="{{!managing}}"/>
+        <view class="inner">
+          <view class="between"><view class="tag">{{detail.category}}</view><view class="pill {{detail.color}}">{{detail.status}}</view></view>
+          <view class="detail-title">{{detail.title}}</view>
+          <view class="info"><image class="tiny" src="/assets/clock-m.png"/>{{detail.date}} 至 {{detail.ending}}</view>
+          <view class="info"><image class="tiny" src="/assets/map-pin-m.png"/>{{detail.place}}</view>
+          <view class="info"><image class="tiny" src="/assets/users-round-m.png"/>{{detail.organizer}}</view>
+          <view class="divider between"><text class="sub">已报名 {{detail.joined}} / {{detail.capacity}} 人</text><text class="link">{{detail.review ? '需审核' : '免审核'}}</text></view>
+          <view class="track"><view style="width:{{detail.fill}}%"></view></view>
+          <view class="muted">报名截止 {{detail.cutoff}} · 北京时间</view>
+          <view class="actions" wx:if="{{!managing}}">
+            <button class="mini secondary" bindtap="assistant"><image class="tiny" src="/assets/sparkles.png"/>智能解读</button>
+            <button class="mini secondary" bindtap="follow">{{following ? '已关注主办方' : '关注主办方'}}</button>
+          </view>
+          <view wx:if="{{detail.description && !managing}}" class="detail-text divider">{{detail.description}}</view>
+        </view>
+      </view>
+      <block wx:if="{{managing}}">
+        <view class="card">
+          <view class="row">
+            <view class="metric"><view class="digit">{{detail.pending}}</view><text class="muted">待审核</text></view>
+            <view class="metric"><view class="digit">{{detail.joined}}</view><text class="muted">已报名</text></view>
+            <view class="metric"><view class="digit">{{checked}}</view><text class="muted">已签到</text></view>
+          </view>
+          <view class="actions">
+            <button class="secondary mini" bindtap="materials"><image class="tiny" src="/assets/package.png"/>活动物资</button>
+            <button wx:if="{{!detail.closed && !detail.ended}}" class="danger mini" bindtap="close">停止报名</button>
+          </view>
+        </view>
+        <view wx:if="{{!detail.ended}}" class="card">
+          <view class="between"><view class="section-title">现场签到</view><button class="mini secondary" bindtap="scan"><image class="tiny" src="/assets/scan-line.png"/>扫码</button></view>
+          <view class="row code"><input class="field flex1" value="{{code}}" data-field="code" bindinput="input" maxlength="10" placeholder="扫码或手输 10 位码"/><button class="mini primary" bindtap="checkin" disabled="{{busy}}">确认签到</button></view>
+        </view>
+        <view class="section-title heading">报名名单</view>
+        <view class="choice"><text class="{{rosterFilter === 'all' ? 'selected' : ''}}" data-id="all" bindtap="filterRoster">全部</text><text class="{{rosterFilter === 'pending' ? 'selected' : ''}}" data-id="pending" bindtap="filterRoster">待审核</text><text class="{{rosterFilter === 'checked' ? 'selected' : ''}}" data-id="checked" bindtap="filterRoster">已签到</text></view>
+        <view class="card blank sub" wx:if="{{!roster.length}}">暂无对应报名</view>
+        <view class="card" wx:for="{{roster}}" wx:key="id">
+          <view class="between"><view class="medium">{{item.name}}</view><view class="pill {{item.color}}">{{item.label}}</view></view>
+          <view class="muted">{{item.number}}</view>
+          <view wx:if="{{item.rating}}" class="detail-text">{{item.rating}} 分{{item.feedback ? ' · ' + item.feedback : ''}}</view>
+          <view wx:if="{{item.status === 'pending' && !detail.ended}}" class="actions">
+            <button class="mini secondary" data-id="{{item.id}}" data-value="no" bindtap="review">驳回</button>
+            <button class="mini primary" data-id="{{item.id}}" data-value="yes" bindtap="review">通过报名</button>
+          </view>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="card" wx:if="{{detail.own}}">
+          <view class="between"><view class="medium">我的报名</view><view class="pill {{detail.own.color}}">{{detail.own.label}}</view></view>
+          <view class="sub">{{detail.own.name}}<text wx:if="{{detail.own.number}}"> · {{detail.own.number}}</text></view>
+          <view class="actions" wx:if="{{detail.canCancel}}">
+            <button class="mini secondary" disabled="{{busy || changing}}" bindtap="cancel">取消报名</button>
+            <button wx:if="{{detail.own.code && detail.own.status === 'approved'}}" class="mini primary" bindtap="ticket">出示签到码</button>
+          </view>
+          <view wx:if="{{pendingReminder}}" class="hint">报名通过后，可在这里查看本场活动是否支持微信提醒。</view>
+          <view wx:if="{{reminder}}" class="divider">
+            <view class="between"><view class="medium">{{reminder.demo ? '模拟活动提醒' : '微信活动提醒'}}</view><text wx:if="{{reminder.badge}}" class="pill">{{reminder.badge}}</text></view>
+            <view wx:if="{{reminder.when}}" class="info">{{reminder.label}} · {{reminder.when}}</view>
+            <view class="hint">{{reminder.message}}</view>
+            <view class="actions" wx:if="{{reminder.button}}">
+              <button class="mini secondary" bindtap="changeReminder" disabled="{{busy || changing}}" loading="{{changing}}">{{reminder.button}}</button>
+            </view>
+          </view>
+          <view wx:if="{{detail.own.rating}}" class="detail-text">{{detail.own.rating}} 分{{detail.own.feedback ? ' · ' + detail.own.feedback : ''}}</view>
+          <view wx:elif="{{detail.own.status === 'checked' && detail.ended}}" class="divider form">
+            <view class="medium">活动评价</view>
+            <view class="between ranks"><view wx:for="{{stars}}" wx:key="*this" bindtap="rate" data-n="{{item}}" class="rank {{rating === item ? 'active' : ''}}">{{item}} 分</view></view>
+            <textarea class="field" placeholder="分享你的参与感受（选填）" value="{{feedback}}" maxlength="500" data-field="feedback" bindinput="input"/>
+            <view class="actions"><button class="primary" disabled="{{busy}}" bindtap="submitFeedback">提交评价</button></view>
+          </view>
+        </view>
+        <view wx:if="{{conflict}}" class="{{conflict.warning ? 'notice' : 'muted schedule-note'}}">
+          <view wx:if="{{conflict.warning}}">{{conflict.warning}}</view>
+          <view>{{conflict.note}}</view>
+        </view>
+        <button class="primary" wx:if="{{detail.canJoin}}" disabled="{{busy}}" bindtap="register">{{verified ? '立即报名' : '完成身份认证后报名'}}</button>
+        <view class="actions">
+          <button class="mini secondary" bindtap="teams"><image class="tiny" src="/assets/users-round.png"/>{{detail.own.status==='checked'?'到场纪念卡':detail.ended?'查看小队':'组队参加'}}</button>
+          <button wx:if="{{localSample}}" class="mini secondary" bindtap="previewInvite"><image class="tiny" src="/assets/share-2.png"/>预览邀请</button>
+          <button wx:else class="mini secondary" open-type="share"><image class="tiny" src="/assets/share-2.png"/>分享活动</button>
+        </view>
+        <view class="hint" wx:if="{{!detail.ended}}">每人先独立报名，再选是否组队。签到仍需本人核销。</view>
+        <view class="actions" wx:if="{{detail.canManage}}"><button class="secondary" bindtap="manage">管理报名与签到</button></view>
+      </block>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view class="banner"><image class="art" src="/assets/campus-event-0.png" mode="aspectFill"/><view class="title">校园活动</view><view class="sub">发现活动，报名与签到</view></view>
+    <view class="tabs"><view class="tab {{tab === item.id ? 'chosen' : ''}}" wx:for="{{tabs}}" wx:key="id" data-id="{{item.id}}" bindtap="changeTab">{{item.name}}</view></view>
+    <view class="card" wx:if="{{tab === 'manage' && !canPublish}}">
+      <view class="medium">社团负责人认证</view><view class="hint">认证通过后可发布活动、审核报名和管理现场签到。</view>
+      <view class="actions"><button class="secondary" bindtap="identity">查看身份认证</button></view>
+    </view>
+    <block wx:else>
+      <view class="row search"><image class="ico" src="/assets/search-m.png"/><input class="flex1" value="{{keyword}}" bindinput="search" placeholder="搜索活动、社团或地点" confirm-type="search"/><view wx:if="{{keyword}}" class="clear" bindtap="search"><image class="tiny" src="/assets/x-m.png"/></view></view>
+      <view class="between heading">
+        <view class="section-title">{{tab === 'discover' ? '活动广场' : tab === 'mine' ? '报名记录' : '管理活动'}} <text class="muted">{{total}} 场</text></view>
+        <button wx:if="{{tab === 'manage'}}" class="primary mini" bindtap="publish"><image src="/assets/plus-w.png" class="tiny"/>发布活动</button>
+      </view>
+      <view class="card blank" wx:if="{{!total}}">
+        <view class="sub">{{keyword ? '未找到匹配活动' : tab === 'mine' ? '暂无报名记录' : '暂无活动'}}</view>
+        <button class="secondary mini" wx:if="{{tab === 'mine' && !keyword}}" data-id="discover" bindtap="changeTab">去发现活动</button>
+      </view>
+      <view class="card listing" wx:for="{{rows}}" wx:key="id" bindtap="open" data-id="{{item.id}}" hover-class="pressed">
+        <view class="top">
+          <image class="thumbnail" src="{{item.poster}}" mode="aspectFill"/>
+          <view class="flex1">
+            <view class="medium">{{item.title}}</view>
+            <view class="info"><image class="tiny" src="/assets/clock-m.png"/>{{item.date}}</view>
+            <view class="info"><image class="tiny" src="/assets/map-pin-m.png"/><text class="cut">{{item.place}}</text></view>
+          </view>
+        </view>
+        <view class="between divider">
+          <view class="row"><text class="pill {{tab === 'mine' ? item.own.color : item.color}}">{{tab === 'mine' ? item.own.label : item.status}}</text>
+            <text class="muted">{{tab === 'manage' ? '待审核 ' + item.pending + ' 人' : item.category}}</text>
+          </view>
+          <view class="row muted">{{item.joined}} / {{item.capacity}} 人<image class="tiny" src="/assets/chevron-right-m.png"/></view>
+        </view>
+      </view>
+      <button class="secondary" wx:if="{{total > limit}}" bindtap="more">加载更多</button>
+    </block>
+  </block>
+</view>

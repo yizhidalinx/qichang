@@ -1,0 +1,45 @@
+<view class="life-shell">
+ <view class="hero" bindtap="open" data-page="ledger" hover-class="pressed">
+  <view class="between">
+   <view class="row">{{month}} 月 · {{hasBudget?'预算可用':'本月支出'}}<view class="eye" catchtap="hide" aria-role="button" aria-label="切换金额可见性"><image class="l-small" src="../icons/{{hidden?'hide':'eye'}}-w.png"/></view></view>
+   <view class="row">收支明细<image class="l-small" src="../icons/arrow-w.png"/></view>
+  </view>
+  <view class="figure {{over?'over':''}}">{{hidden?'••••••':hasBudget?available:spent}}</view>
+  <view wx:if="{{hasBudget}}" class="between figures"><view>预算 {{hidden?'•••':budget}}</view><view>已花 {{hidden?'•••':spent}}</view><view>待缴 {{hidden?'•••':reserved}}</view></view>
+  <view wx:else class="between figures"><text>待缴账单 {{hidden?'•••':reserved}}</text><view class="set" catchtap="budget">设置本月预算</view></view>
+ </view>
+ <view class="qc-links">
+  <navigator url="/pages/assistant/index?scene=life"><image src="/assets/sparkles.png"/>生活助手</navigator>
+  <navigator url="/pages/member/index">会员中心 ›</navigator>
+ </view>
+ <view class="duo">
+  <view class="portal shop" bindtap="open" data-page="compare" hover-class="pressed">
+   <view class="l-title">消费决策助手</view><view>比到手价，算值不值</view>
+   <view class="orb"><image class="ico" src="../icons/next-w.png"/></view><image class="drawing" src="../art/shop.png" mode="aspectFit"/>
+  </view>
+  <view class="portal house" bindtap="open" data-page="manager" hover-class="pressed">
+   <view class="l-title">生活管家</view><view>{{attention?attention+' 项需要留意':'管账单、日程和到期'}}</view>
+   <view class="orb"><image class="ico" src="../icons/next-w.png"/></view><image class="drawing" src="../art/home.png" mode="aspectFit"/>
+  </view>
+ </view>
+ <view class="l-card quick between">
+  <view wx:for="{{shortcuts}}" wx:key="icon" data-page="{{item.page}}" data-kind="{{item.kind}}" class="quick-item shortcut-{{item.icon}}" bindtap="open" hover-class="pressed">
+   <image class="l-icon" src="../icons/{{item.icon}}.png"/>{{item.name}}<text wx:if="{{item.page==='plans' && plans}}" class="dot"></text>
+  </view>
+ </view>
+ <view class="l-card">
+  <view class="between"><view class="row l-title"><image class="l-before" src="../icons/wand.png"/>一句话添加</view><text class="l-note">本机识别 · 确认后保存</text></view>
+  <view class="fast row"><input class="flex1" placeholder="每月8号视频会员25元" value="{{text}}" maxlength="120" bindinput="text" confirm-type="go" bindconfirm="submit"/><button class="send" bindtap="submit">识别</button></view>
+  <scroll-view scroll-x class="examples" enhanced show-scrollbar="{{false}}"><view wx:for="{{examples}}" wx:key="*this" data-text="{{item}}" class="example-{{index}}" bindtap="example">{{item}}</view></scroll-view>
+ </view>
+ <view class="between l-head"><view class="l-title">近期安排</view><view class="row l-link" data-page="manager" bindtap="open">全部 {{total||''}}<image class="l-small" src="../icons/arrow.png"/></view></view>
+ <view class="l-card l-group">
+  <view class="l-line" wx:for="{{rows}}" wx:key="id" bindtap="detail" data-i="{{index}}" hover-class="pressed">
+    <image class="l-before" src="../icons/{{item.kind}}.png"/><view class="flex1"><view class="l-bold cut">{{item.title}}</view><view class="l-note">{{item.label}} · {{item.meta}}</view></view>
+    <view class="l-note {{item.late?'l-red':item.attention?'l-blue':''}}">{{item.due}}</view>
+  </view>
+  <view wx:if="{{!rows.length}}" class="l-line" bindtap="open" data-kind="task"><image class="mini-empty" src="../art/empty.png" mode="aspectFit"/><view class="flex1">近期没有安排<view class="l-note">添加待办，或把想买的留到明天</view></view><image class="ico" src="../icons/add.png"/></view>
+ </view>
+ <view class="l-card between" bindtap="trip"><view class="row"><image class="l-before" src="../icons/trip.png"/>出行打包清单</view><image class="tiny" src="../icons/arrow.png"/></view>
+ <view class="l-foot">数据保存在当前微信的本机缓存中，清理缓存会丢失记录</view>
+</view>

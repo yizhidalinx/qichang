@@ -1,0 +1,138 @@
+<view class="page assistant">
+  <view class="row intro">
+    <view class="mark row"><image src="/assets/sparkles-w.png" /></view>
+    <view class="flex1">
+      <view class="title">{{auto?'今天想做点什么？':scene==='tour'?'想去延边哪里？':scene==='campus'?'想参加什么活动？':scene==='life'?'哪种规格更划算？':'想组织什么活动？'}}</view>
+      <view class="sub">{{auto?'自动识别板块，也可以手动选择':'先在本机查资料，再决定下一步'}}</view>
+    </view>
+  </view>
+  <view class="row scenes">
+    <button wx:for="{{scenes}}" wx:key="id" data-scene="{{item.id}}" class="scene {{!auto && item.id===scene?'chosen':''}}" bindtap="switchScene" aria-label="{{item.name}}{{!auto && item.id===scene?'，已选':''}}">
+      <image src="/assets/scene-{{item.id}}.png" mode="aspectFit"/>{{item.name}}
+      <view class="topic">{{item.topic}}</view>
+    </button>
+  </view>
+  <view class="card composer">
+    <view wx:if="{{linked}}" class="row link-hint">
+      <text class="flex1">已关联{{scene==='campus'?'本场活动':'当前路线'}}</text>
+      <button class="link" bindtap="switchScene" data-scene="{{scene}}">解除关联</button>
+    </view>
+    <view wx:elif="{{!auto}}" class="row link-hint">
+      <text class="flex1">只在当前场景查询</text>
+      <button class="link" bindtap="switchScene" data-scene="auto">切回自动</button>
+    </view>
+    <textarea class="question" value="{{question}}" bindinput="type" placeholder="{{hint}}" placeholder-style="color:#828fa9" disabled="{{!!busy || recording}}" maxlength="1800" cursor-spacing="80" aria-label="输入问题"/>
+    <view wx:if="{{journalNote}}" class="sub journal">
+      <view class="source-name">个人复盘 · 仅用于本机游记草稿</view>
+      <text user-select="true">{{journalNote}}</text>
+    </view>
+    <view class="between tools" wx:if="{{!media}}">
+      <view class="row" wx:if="{{voiceReady || imageReady}}">
+        <button wx:if="{{voiceReady}}" class="tool row {{recording?'live':''}}" bindtap="record" disabled="{{!!busy}}">
+          <view class="mic"><view></view></view>{{recording?'停止':'语音'}}
+        </button>
+        <button wx:if="{{imageReady}}" class="tool row" disabled="{{!!busy || recording}}" bindtap="pick"><image src="/assets/camera.png" />照片</button>
+      </view>
+      <view wx:else class="sub counter {{question.length>1000?'error':''}}">{{question.length}} / 1000 字</view>
+      <button class="query row" bindtap="ask" disabled="{{!!busy || recording}}" loading="{{busy==='local'}}">本机查询<image wx:if="{{busy!=='local'}}" src="/assets/arrow-right-w.png"/></button>
+    </view>
+    <view class="sub line" wx:if="{{recording}}">录音中，最长 30 秒。停止后可回听。</view>
+    <button wx:if="{{micDenied}}" class="secondary" open-type="openSetting" bindopensetting="settingsChanged">去设置允许使用麦克风</button>
+    <button wx:if="{{correction}}" class="secondary" bindtap="correctPlace">地名可能是「延吉」，点此采用</button>
+    <view class="line" wx:if="{{media}}">
+      <view class="between">
+        <button class="row preview" bindtap="preview" disabled="{{!!busy}}">
+          <image wx:if="{{media.kind==='image'}}" src="{{media.path}}" mode="aspectFill"/>
+          {{media.kind==='voice'?(playing?'停止回听':'回听 '+media.seconds+' 秒录音'):'查看大图'}}
+        </button>
+        <button class="link" bindtap="discard" disabled="{{!!busy}}">移除</button>
+      </view>
+      <view class="sub">{{previewed?'已在本机预览。':media.kind==='voice'?'请先完整回听录音。':'请先查看大图。'}}确认后仅发送这份素材，识别文字会替换当前输入。</view>
+      <button class="secondary" bindtap="recognize" disabled="{{!!busy || !previewed}}" loading="{{busy==='media'}}">发送给 {{provider}} 识别</button>
+    </view>
+  </view>
+
+  <view class="sub status row">
+    <image class="tiny" src="/assets/lock-keyhole-m.png"/>
+    <text class="flex1" wx:if="{{tasks}}">本机检索后，可选 {{provider}} {{tasks}}。确认后才发送。</text>
+    <text class="flex1" wx:else>{{provider}} 暂未启用，可在本机查资料、写草稿。</text>
+  </view>
+  <view class="status note" wx:if="{{note}}">{{note}}</view>
+  <view class="status error" wx:if="{{error && !result}}" role="alert">{{error}}</view>
+
+  <view wx:if="{{!result && !recording && !busy && !media}}" class="examples">
+    <view class="between section"><text class="section-title">试试本机查询</text><button wx:if="{{question}}" class="link" bindtap="clear">清空输入</button></view>
+    <button class="card row suggestion" wx:for="{{examples}}" wx:key="*this" data-index="{{index}}" bindtap="example">
+      <view class="flex1">{{item}}</view><image class="ico" src="/assets/arrow-up-right.png"/>
+    </button>
+    <view class="sub tip">请勿提供证件、学号、账号、票码、密钥或账本。</view>
+  </view>
+  <block wx:if="{{result}}">
+    <view class="between section"><text class="section-title">本机结果{{result.area?' · '+result.area:''}}</text><button class="link" bindtap="clear" disabled="{{!!busy}}">换个问题</button></view>
+    <view class="card response">
+      <view class="row steps">
+        <view wx:for="{{result.steps}}" wx:key="*this" class="row step"><image src="/assets/check.png"/>{{item}}</view>
+      </view>
+      <text class="copy" user-select="true">{{result.answer}}</text>
+      <view class="actions" wx:if="{{result.actions.length}}">
+        <button wx:for="{{result.actions}}" wx:key="url" class="row action" data-index="{{index}}" bindtap="open">
+          <view class="flex1">{{item.label}}</view><image class="tiny" src="/assets/arrow-right.png"/>
+        </button>
+      </view>
+      <view wx:if="{{result.sources.length && !review}}" class="line">
+        <button class="between sources" bindtap="details">
+          <text>{{expanded?'收起':'查看'}}资料来源 · {{result.sources.length}} 条</text><image class="tiny" src="{{expanded?'/assets/arrow-up-m.png':'/assets/chevron-down-m.png'}}"/>
+        </button>
+        <block wx:if="{{expanded}}">
+          <view wx:for="{{result.sources}}" wx:key="id" class="source">
+            <view class="source-name">{{index+1}}. {{item.title}}</view>
+            <text class="sub" user-select="true">{{item.text}}</text>
+            <button wx:if="{{item.url}}" class="link" data-index="{{index}}" bindtap="copySource">复制来源链接</button>
+          </view>
+        </block>
+      </view>
+      <button wx:if="{{canGenerate && !review}}" class="secondary" bindtap="reviewPrompt" disabled="{{!!busy}}">
+        {{provider}} {{result.kind==='draft'?'生成草稿':'依据资料回答'}} · 预览发送内容
+      </button>
+      <view wx:elif="{{tasks && !result.sources.length}}" class="sub tip">缺少可引用的资料，本次仅显示本机结果。</view>
+      <view wx:elif="{{tasks && !result.enabled}}" class="sub tip">{{provider}} {{result.kind==='draft'?'草稿生成':'资料问答'}}暂未启用。</view>
+      <view wx:if="{{error && !review}}" class="status error" role="alert">{{error}}</view>
+    </view>
+    <view wx:if="{{review}}" id="send-review" class="card response cloud">
+      <view class="between draft-title">
+        <text class="section-title">{{provider}} · 发送前预览</text>
+        <button class="link" bindtap="cancelReview" disabled="{{!!busy}}">取消</button>
+      </view>
+      <view class="sub">{{result.kind==='draft'?'依据下方资料起草，生成后可编辑。':'仅依据下方资料回答。'}}{{result.omittedReview?'个人复盘、':''}}草稿和本机核对结果会留在本机。</view>
+      <view class="sub tip" wx:if="{{result.scene==='campus'}}">课表和报名状态仅在本机核对，请以本机结果为准。</view>
+      <view class="source-name line">待发送的问题</view>
+      <text class="copy" user-select="true">{{review.question}}</text>
+      <view class="source-name line">勾选要发送的摘要 · {{review.count}} / {{review.sources.length}}</view>
+      <view wx:for="{{review.sources}}" wx:key="id" class="summary {{item.selected?'selected':''}}">
+        <button class="row select" data-index="{{index}}" bindtap="toggleSource" disabled="{{!!busy}}" aria-label="{{item.title}}{{item.selected?'，已勾选':'，未勾选'}}">
+          <view class="check"><image wx:if="{{item.selected}}" src="/assets/check.png" /></view>
+          <text class="flex1">{{index+1}}. {{item.title}}</text>
+        </button>
+        <text class="sub" user-select="true">{{item.text}}</text>
+      </view>
+      <view class="status error" wx:if="{{error}}" role="alert">{{error}}</view>
+      <button class="primary submit" bindtap="generate" loading="{{busy==='cloud'}}" disabled="{{!!busy || !review.count}}">
+        {{review.count?(result.kind==='draft'?'请 '+provider+' 生成草稿':'请 '+provider+' 回答'):'至少勾选一条摘要'}}
+      </button>
+    </view>
+    <view class="card response cloud" wx:if="{{cloudText}}">
+      <view class="between draft-title"><text class="section-title">{{provider}} · {{result.kind==='draft'?'草稿建议':'资料问答'}}</text><text class="sub">请核对事实</text></view>
+      <text class="copy" user-select="true">{{cloudText}}</text>
+      <view wx:if="{{result.kind==='draft'}}" class="sub tip">{{responseCount}}</view>
+      <view class="sub source-name" wx:for="{{cited}}" wx:key="*this">引用 · {{item}}</view>
+      <view wx:if="{{!cited.length}}" class="sub tip">本次生成未标明引用，请核对资料原文。</view>
+      <button class="secondary" bindtap="useCloud" disabled="{{!!busy}}">{{draft?'用此版本替换草稿':'转为可编辑草稿'}}</button>
+    </view>
+    <view class="card response" wx:if="{{result.kind==='draft' || draft || editing}}">
+      <view class="between draft-title"><text class="section-title">我的草稿</text><button class="link row" bindtap="copyDraft" disabled="{{!draft}}"><image class="tiny" src="/assets/copy.png"/>复制</button></view>
+      <textarea class="field draft" value="{{draft}}" maxlength="3000" auto-height bindinput="editDraft" placeholder="写下你的想法" aria-label="编辑草稿"/>
+      <view class="sub tip" wx:if="{{draftCount}}">{{draftCount}}</view>
+      <view class="sub tip">草稿仅在本次查询保留。更换问题或离开前请先复制。</view>
+    </view>
+  </block>
+</view>

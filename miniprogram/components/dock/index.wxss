@@ -1,0 +1,7 @@
+.dock{position:fixed;z-index:55;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-around;padding:14rpx 14rpx calc(14rpx + env(safe-area-inset-bottom));background:#fff;border-radius:36rpx 36rpx 0 0;box-shadow:0 -8rpx 45rpx rgba(38,52,96,.07);}
+.entry{flex:1;height:88rpx;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.25;font-size:22rpx;color:#717f99;}
+.nav{margin-bottom:7rpx;}
+.ico{width:44rpx;height:44rpx;display:block;}
+.scan{flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-bottom:5rpx;width:94rpx;height:94rpx;background:linear-gradient(140deg,#5375ff,#2448e9);border:8rpx solid #fff;border-radius:40rpx;box-shadow:0 8rpx 24rpx rgba(34,67,203,.15);}
+.scan .ico{width:52rpx;height:52rpx;}
+.selected{color:#3659ed;font-weight:600;}

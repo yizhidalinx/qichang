@@ -1,0 +1,21 @@
+@import "../common.wxss";
+.head{gap:18rpx;}
+.small{flex-shrink:0;}
+.saved,.stop{text-align:left;width:100%;gap:20rpx;}
+.saved .h3,.panel .h3,.panel .h2{margin-top:9rpx;}
+.code,.journalInput{padding:15rpx 19rpx;background:#f2f6f3;border-radius:18rpx;}
+.code input{font-size:25rpx;height:72rpx;}
+.select{gap:16rpx;min-height:70rpx;font-weight:600;}
+.select text:first-child{width:95rpx;}
+.token{font-weight:700;letter-spacing:1rpx;font-size:31rpx;line-height:2.35;word-break:break-all;}
+.role{min-width:96rpx;font-weight:600;}
+.person{gap:22rpx;min-height:61rpx;font-size:25rpx;}
+.progress{border-radius:20rpx;overflow:hidden;background:#e3efea;}
+.bar{background:#16846f;height:13rpx;}
+.routeMap{display:block;width:100%;height:360rpx;border-radius:18rpx;overflow:hidden;}
+.station+.station{border-top:1rpx solid #e7eee9;margin-top:24rpx;padding-top:24rpx;}
+.num{width:50rpx;height:50rpx;border-radius:50%;text-align:center;line-height:50rpx;background:#e7f3ed;color:#11695c;font-weight:600;}
+.done{background:#11695c;color:white;}
+.journal{white-space:pre-wrap;word-break:break-all;}
+.journalInput{margin:20rpx 0;width:100%;height:220rpx;line-height:1.7;}
+.exit{color:#a44929;min-height:85rpx;}

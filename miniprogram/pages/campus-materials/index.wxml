@@ -1,0 +1,15 @@
+<view class="page">
+  <block wx:if="{{event}}">
+    <view class="card">
+      <view class="tag">主办方 · 仅本机</view>
+      <view class="section-title">{{event.title}}</view>
+      <view class="sub">{{event.place}}</view>
+      <view class="sub hint">按场次或物资组建清单，出发时打包，撤场时核实借还和场地复位。清单保存在本机任务中，不同步到电脑。</view>
+    </view>
+    <view class="section-title">物资清单 · {{rows.length}}</view>
+    <task-row wx:for="{{rows}}" wx:key="id" task="{{item}}"/>
+    <view class="center sub empty" wx:if="{{!rows.length}}">还没有清单，创建后可调整物品和数量</view>
+    <view class="footbar"><button class="primary" bindtap="create">新建活动物资清单</button></view>
+  </block>
+  <view wx:else class="card sub">{{error||'正在核实主办方身份…'}}</view>
+</view>

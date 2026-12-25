@@ -1,0 +1,170 @@
+<view class="page workspace" wx:if="{{task}}">
+  <view class="card overview">
+    <view class="between">
+      <view class="row">
+        <view class="tag scene" style="background:{{cfg.tint}};color:{{cfg.accent}}"><image class="ico" src="/assets/scene-{{task.scene}}.png"/>{{cfg.name}}</view>
+        <text class="stage {{done ? 'success' : ''}}">{{done ? '' : (preparing ? '1/2 · ' : '2/2 · ')}}{{stepLabel}}</text>
+      </view>
+      <view wx:if="{{!done}}" class="row link" data-page="report" bindtap="go">查看回执<image class="ico" src="/assets/chevron-right.png"/></view>
+      <view wx:else class="row link" bindtap="advance"><image class="ico" src="/assets/rotate-ccw.png"/>重新打开</view>
+    </view>
+    <view class="title task-name">{{task.title}}</view>
+    <view class="sub context" wx:if="{{task.context}}">{{task.context}}</view>
+    <view class="between progress">
+      <view><text class="large {{done ? 'success' : ''}}">{{stat.checked}}</text><text class="unit"> / {{stat.total}} 项已核对</text></view>
+      <text class="ratio {{done ? 'success' : ''}}">{{stat.progress}}%</text>
+    </view>
+    <view class="track"><view class="fill {{done ? 'complete' : ''}}" style="width:{{stat.progress}}%"></view></view>
+    <view class="hint">{{tip}}</view>
+    <view class="row counts" wx:if="{{stat.outstanding || stat.unresolved || (active && supplyTotal)}}">
+      <view class="warning" wx:if="{{stat.outstanding}}" data-filter="loan" bindtap="setFilter">待归还 {{stat.outstanding}} 件</view>
+      <view class="warning" wx:if="{{stat.unresolved}}" bindtap="jumpIssues">待处理 {{stat.unresolved}} 项</view>
+      <view class="tag" wx:if="{{active && supplyTotal}}">已发放 {{supplyIssued}} / {{supplyTotal}} 件</view>
+    </view>
+  </view>
+
+  <prepare-editor id="prepare-editor" wx:if="{{preparing}}" task="{{task}}" bind:revise="revise"/>
+  <view class="card section" wx:if="{{task.stops.length}}">
+    <view class="between">
+      <view class="row heading"><image class="ico" src="/assets/map-pin.png"/>行程站点</view>
+      <text class="muted">{{preparing ? '出发后可打卡' : stopsDone + ' / ' + task.stops.length + ' 站'}}</text>
+    </view>
+    <view class="row stop" wx:for="{{task.stops}}" wx:key="id" bindtap="toggleStop" data-id="{{item.id}}">
+      <view class="ordinal {{item.done ? 'complete' : ''}}">
+        <image wx:if="{{item.done}}" src="/assets/check-w.png" class="ico"/><text wx:else>{{index+1}}</text>
+      </view>
+      <text class="grow">{{item.name}}</text>
+      <text class="{{item.done ? 'success' : 'link'}}" wx:if="{{!preparing}}">{{item.done ? '已打卡' : '到站打卡'}}</text>
+    </view>
+  </view>
+
+  <view class="between section-head">
+    <view class="heading">{{task.scene === 'life' ? '包袋清单' : (task.scene === 'public' ? '物资清单' : '核对清单')}}</view>
+    <view class="row link" wx:if="{{!done}}" bindtap="openSheet" data-mode="issue"><image class="ico" src="/assets/plus.png"/>登记{{cfg.issue}}</view>
+    <text wx:else class="success">已全部核对</text>
+  </view>
+  <view class="row tabs" wx:if="{{!done && stat.total}}">
+    <view class="tab {{filter === 'all' ? 'selected' : ''}}" data-filter="all" bindtap="setFilter">全部 {{stat.total}}</view>
+    <view class="tab {{filter === 'pending' ? 'selected' : ''}}" data-filter="pending" bindtap="setFilter">待核对 {{stat.total-stat.checked}}</view>
+    <view wx:if="{{stat.outstanding}}" class="tab {{filter === 'loan' ? 'selected' : ''}}" data-filter="loan" bindtap="setFilter">待归还 {{stat.outstanding}}</view>
+  </view>
+  <view class="card empty" wx:if="{{!groups.length}}">
+    {{stat.total ? '本轮已全部核对' : '场地物品将在下一阶段核对'}}
+    <view wx:if="{{stat.total}}" class="link" data-filter="all" bindtap="setFilter">查看全部</view>
+  </view>
+  <view class="card group" wx:for="{{groups}}" wx:for-item="group" wx:key="label">
+    <view class="between group-head">
+      <view class="row grow"><image class="ico" src="/assets/package.png"/><text class="grow">{{group.label}}</text></view>
+      <text class="muted">{{group.checked}} / {{group.count}}</text>
+    </view>
+    <view class="entry" wx:for="{{group.items}}" wx:key="id">
+      <view class="row">
+        <view class="row grow item-main" data-id="{{item.id}}" bindtap="toggleItem" aria-role="checkbox" aria-checked="{{item.checked}}" aria-label="{{item.name}}，{{item.detail}}">
+          <view class="box {{item.checked ? 'complete' : ''}}"><image wx:if="{{item.checked}}" class="ico" src="/assets/check-w.png"/></view>
+          <view class="grow">
+            <view class="item-label {{item.checked ? 'success' : ''}}">{{item.name}}</view>
+            <view class="muted">{{item.detail}}</view>
+          </view>
+        </view>
+        <view class="row ops" wx:if="{{!done}}">
+          <view wx:if="{{active && item.role === 'gear' && item.remaining}}" class="action" data-id="{{item.id}}" bindtap="openSheet" data-mode="lend">借出</view>
+          <block wx:if="{{active && item.role === 'supply'}}">
+            <view wx:if="{{item.issued}}" class="action undo" data-id="{{item.id}}" bindtap="openSheet" data-mode="undo">撤回</view>
+            <view wx:if="{{item.remaining}}" class="action" data-id="{{item.id}}" bindtap="openSheet" data-mode="issueSupply">发放</view>
+          </block>
+          <view class="flag" bindtap="openSheet" data-mode="issue" data-id="{{item.id}}" aria-label="登记{{cfg.issue}}"><image src="/assets/alert-circle.png" class="ico"/></view>
+        </view>
+      </view>
+      <view class="between loan" wx:for="{{item.loans}}" wx:for-item="loan" wx:key="id">
+        <text class="grow">{{loan.who}} · 待还 {{loan.qty}} 件</text>
+        <view class="link" data-id="{{item.id}}" data-loan="{{loan.id}}" bindtap="openSheet" data-mode="return">登记归还</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card section" wx:if="{{showShots}}">
+    <view class="row heading"><image class="ico" src="/assets/camera.png"/>{{cfg.place}}</view>
+    <view class="hint">从同一位置拍摄，点开照片可左右滑动对照。</view>
+    <view class="row photos">
+      <view class="grow" wx:for="{{shots}}" wx:key="key">
+        <image wx:if="{{item.path}}" mode="aspectFill" class="photo" src="{{item.path}}" data-path="{{item.path}}" data-pair="true" bindtap="preview"/>
+        <view wx:elif="{{!done}}" class="photo add" data-key="{{item.key}}" bindtap="choose"><image class="ico" src="/assets/plus.png"/>添加照片</view>
+        <view class="photo add muted" wx:else>未拍摄</view>
+        <view class="between caption"><text>{{item.label}}</text><text wx:if="{{item.path && !done}}" class="link" bindtap="choose" data-key="{{item.key}}">重拍</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card section" id="issues">
+    <view class="between">
+      <view class="row heading"><image src="/assets/alert-circle.png" class="ico"/>{{cfg.issue}}记录</view>
+      <view class="link" wx:if="{{!done}}" bindtap="openSheet" data-mode="issue">新增记录</view>
+    </view>
+    <view class="hint" wx:if="{{!task.issues.length}}">暂无{{cfg.issue}}记录</view>
+    <view class="row record" wx:for="{{task.issues}}" wx:key="id">
+      <image wx:if="{{item.photo}}" src="{{item.photo}}" mode="aspectFill" class="small-photo" data-path="{{item.photo}}" bindtap="preview"/>
+      <text class="grow">{{item.text}}</text>
+      <text class="success" wx:if="{{item.resolved}}">已处理</text>
+      <view class="action" wx:else data-id="{{item.id}}" bindtap="resolve">标记处理</view>
+    </view>
+  </view>
+
+  <view class="card section">
+    <view class="between" bindtap="toggleHistory">
+      <view class="row heading"><image src="/assets/history.png" class="ico"/>操作记录</view>
+      <view class="row muted">{{task.history.length}} 条<image class="ico caret {{historyOpen ? 'open' : ''}}" src="/assets/chevron-right.png"/></view>
+    </view>
+    <view class="timeline" wx:if="{{historyOpen}}">
+      <view class="event" wx:for="{{historyRows}}" wx:key="index">
+        <text class="stamp">{{item.time}}</text>
+        <text class="grow">{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{!done}}" class="link reuse" bindtap="reuse">复用这份清单</view>
+
+  <view class="dock">
+    <view class="blockers" wx:if="{{!done && blockers}}">{{blockers}}</view>
+    <view class="row buttons" wx:if="{{!done}}">
+      <button class="{{stat.canAdvance ? 'secondary' : 'primary'}}" bindtap="go" data-page="check">
+        <image class="ico" src="{{stat.canAdvance ? '/assets/scan-line.png' : '/assets/scan-line-w.png'}}"/>拍照核对
+      </button>
+      <button class="{{stat.canAdvance ? 'primary' : 'secondary'}}" bindtap="advance">{{preparing ? cfg.start : cfg.finish}}</button>
+    </view>
+    <view class="row buttons" wx:else>
+      <button class="secondary" bindtap="reuse">复用清单</button>
+      <button class="primary" bindtap="go" data-page="report">查看交接回执</button>
+    </view>
+  </view>
+</view>
+<view wx:elif="{{missing}}" class="empty">未找到任务，请返回任务列表。</view>
+
+<view class="mask" wx:if="{{sheet}}" catchtouchmove="noop" bindtap="closeSheet">
+  <view class="panel" catchtap="noop">
+    <view class="between">
+      <view class="heading">{{sheetTitle}}</view>
+      <view class="flag" bindtap="closeSheet" aria-label="关闭"><image class="ico" src="/assets/x.png"/></view>
+    </view>
+    <view class="summary" wx:if="{{itemName}}">{{itemName}}{{sheet === 'return' ? ' · ' + who : ''}}</view>
+    <block wx:if="{{sheet === 'issue'}}">
+      <textarea class="field note" placeholder="描述情况、位置或需要补充的数量" data-field="note" value="{{note}}" bindinput="inputField" maxlength="200" cursor-spacing="90" auto-height="{{false}}"/>
+      <view class="row" wx:if="{{proof}}">
+        <image class="small-photo" src="{{proof}}" mode="aspectFill" data-path="{{proof}}" bindtap="preview"/>
+        <view class="link" bindtap="removeProof">移除照片</view>
+      </view>
+      <view class="row link" wx:else data-key="proof" bindtap="choose"><image class="ico" src="/assets/camera.png"/>添加现场照片（选填）</view>
+    </block>
+    <block wx:else>
+      <input wx:if="{{sheet === 'lend'}}" class="field borrower" value="{{who}}" data-field="who" bindinput="inputField" maxlength="24" placeholder="借用人代称，如小林" cursor-spacing="90"/>
+      <view class="between counter">
+        <view>数量<view class="muted">最多 {{max}} 件</view></view>
+        <view class="row stepper">
+          <view data-step="-1" bindtap="adjust" aria-label="减少"><image class="ico" src="/assets/minus.png"/></view>
+          <input type="number" value="{{qty}}" data-field="qty" bindinput="inputField" cursor-spacing="90"/>
+          <view data-step="1" bindtap="adjust" aria-label="增加"><image class="ico" src="/assets/plus.png"/></view>
+        </view>
+      </view>
+    </block>
+    <button class="primary submit" loading="{{picking}}" bindtap="submitSheet">确认{{sheetTitle}}</button>
+  </view>
+</view>

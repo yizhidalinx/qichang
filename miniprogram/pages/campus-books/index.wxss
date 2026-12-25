@@ -1,0 +1,37 @@
+@import "../campus-common.wxss";
+.books .banner { background:linear-gradient(115deg,#e1f7ed,#bde8dd); color:#13594e; }
+.books .banner .sub { color:#42766e; }
+.books .chosen::after,.books .primary { background:#09816d; box-shadow:none; }
+.books .secondary,.books .choice .selected,.books .pill { color:#06725f; background:#e3f6ee; }
+.books .digit { color:#08705e; }
+.shelf { position:absolute; right:60rpx; bottom:32rpx; height:140rpx; width:196rpx; display:flex; align-items:flex-end; }
+.shelf::after { content:""; position:absolute; height:12rpx; bottom:-8rpx; left:-16rpx; width:245rpx; background:#fff; border-radius:10rpx; box-shadow:0 5rpx 8rpx rgba(26,76,62,.12); }
+.spine { border-radius:7rpx 7rpx 3rpx 3rpx; position:relative; width:42rpx; margin-left:4rpx; box-shadow:inset 6rpx 0 rgba(255,255,255,.17),inset -5rpx 0 rgba(0,0,0,.065); }
+.spine::before,.spine::after { content:""; position:absolute; background:rgba(255,255,255,.7); height:6rpx; left:7rpx; right:7rpx; top:18rpx; border-radius:2rpx; }
+.spine::after { top:auto; bottom:22rpx; }
+.one { background:#178975; height:124rpx; }
+.two { background:#f6b557; height:103rpx; width:33rpx; }
+.three { background:#235379; height:141rpx; width:47rpx; }
+.four { background:#ee8169; height:124rpx; transform:rotate(-19deg); margin-left:20rpx; }
+.book-cover { width:146rpx; height:198rpx; margin-right:28rpx; overflow:hidden; flex-shrink:0; position:relative; border-radius:6rpx 13rpx 13rpx 6rpx; padding:23rpx 12rpx 14rpx 23rpx; color:#fff; background:#38796e; box-shadow:0 8rpx 15rpx rgba(38,56,82,.14),inset 9rpx 0 rgba(0,0,0,.09),inset 12rpx 0 rgba(255,255,255,.24); }
+.tone-1 { background:#bc6947; }
+.tone-2 { background:#545c93; }
+.tone-3 { background:#25648b; }
+.tone-4 { background:#8c5d74; }
+.cover-rule { width:32rpx; height:5rpx; background:#ffe4a2; margin-bottom:13rpx; }
+.cover-title { line-height:1.36; font-size:24rpx; font-weight:700; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
+.cover-circle { position:absolute; width:186rpx; height:186rpx; border:2rpx solid rgba(255,255,255,.25); border-radius:50%; right:-95rpx; bottom:-90rpx; box-shadow:0 0 0 12rpx rgba(255,255,255,.08),0 0 0 26rpx rgba(255,255,255,.07); }
+.cover-by { position:absolute; left:23rpx; bottom:13rpx; right:14rpx; font-size:18rpx; color:rgba(255,255,255,.91); }
+.feature .book-cover { width:182rpx; height:246rpx; padding:32rpx 20rpx 24rpx 25rpx; }
+.feature .cover-title { font-size:29rpx; }
+.feature .cover-by { font-size:21rpx; bottom:19rpx; }
+.feature .detail-title { margin:15rpx 0 8rpx; }
+.books .divider .info:first-child { margin-top:0; }
+.line { margin-top:12rpx; }
+.by { margin-top:6rpx; }
+.code { margin-top:20rpx; }
+.code input { text-transform:uppercase; }
+.books .code .mini { margin-left:18rpx; min-height:82rpx; }
+.past + .past { border-top:1rpx solid #e9eef6; padding-top:21rpx; margin-top:21rpx; }
+.scan-isbn{padding:14rpx 2rpx 14rpx 20rpx;}
+.scan-isbn .ico{margin:0;}

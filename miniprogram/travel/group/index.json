@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "组队出行",
+  "navigationBarBackgroundColor": "#f7f6f0",
+  "backgroundColor": "#f7f6f0",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

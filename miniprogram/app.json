@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/assistant/index",
+    "pages/member/index",
+    "pages/community/index",
+    "pages/teams/index",
+    "pages/campus/index",
+    "pages/campus-schedule/index",
+    "pages/campus-plan/index",
+    "pages/campus-events/index",
+    "pages/campus-books/index",
+    "pages/campus-identity/index",
+    "pages/campus-materials/index",
+    "pages/campus-ticket/index",
+    "pages/detail/index",
+    "pages/check/index",
+    "pages/report/index",
+    "pages/tasks/index",
+    "pages/share/index",
+    "pages/profile/index"
+  ],
+  "subPackages": [{
+    "root":"travel",
+    "pages":["home/index","place/index","routes/index","listen/index","pass/index","shop/index","plan/index","atlas/index","group/index"]
+  },{"root":"travelAudio","pages":["reader/index"]},
+  {"root":"travelView","pages":["full/index"]},{
+    "root":"life",
+    "pages":["home/index","compare/index","plans/index","manager/index","item/index","ledger/index","entry/index"]
+  }],
+  "preloadRule": {
+    "travel/listen/index":{"network":"all","packages":["travelAudio"]}
+  },
+  "window": {
+    "backgroundColor": "#F6F7FB",
+    "navigationBarBackgroundColor": "#F6F7FB",
+    "navigationBarTitleText": "齐场",
+    "navigationBarTextStyle": "black",
+    "backgroundTextStyle": "dark"
+  },
+  "usingComponents": {
+    "dock": "/components/dock/index",
+    "task-row": "/components/task-row/index"
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

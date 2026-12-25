@@ -1,0 +1,18 @@
+.tasks { min-height:100vh; }
+.header { padding:10rpx 0 12rpx; }
+.header .sub { margin-top:8rpx; font-size:24rpx; }
+.tasks .header button.create { flex:none; width:auto; min-height:76rpx; padding:12rpx 26rpx; border-radius:22rpx; font-size:27rpx; }
+.create .ico { width:32rpx; height:32rpx; margin-right:6rpx; }
+.sticky { position:sticky; top:0; z-index:2; background:#f6f7fb; padding-top:20rpx; }
+.search { background:white; border-radius:23rpx; padding:0 26rpx; height:90rpx; box-shadow:0 5rpx 20rpx rgba(34,54,108,.03); }
+.search input { margin-left:18rpx; height:100%; }
+.placeholder { color:#8591aa; font-size:27rpx; }
+.clear { margin-right:-18rpx; padding:20rpx; }
+.tabs { padding:22rpx 0 24rpx; }
+.tab { padding:12rpx 18rpx; color:#63718c; font-size:26rpx; border-radius:32rpx; }
+.tab text { margin-left:9rpx; font-size:24rpx; }
+.chosen { color:#fff; background:#3659ed; font-weight:600; }
+.empty { margin-top:28rpx; padding:68rpx 30rpx; }
+.illustration { margin:0 auto 26rpx; width:190rpx; height:128rpx; }
+.empty .sub { margin-top:14rpx; }
+.empty-action { margin:38rpx auto 0; width:250rpx; min-height:78rpx; }

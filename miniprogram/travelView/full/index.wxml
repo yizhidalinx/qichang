@@ -1,0 +1,55 @@
+<view class="viewer">
+  <movable-area wx:if="{{frames.length}}" class="stage" scale-area="{{true}}" bindtap="toggleControls">
+    <movable-view wx:for="{{frames}}" wx:key="serial" data-serial="{{item.serial}}"
+      style="width:{{item.width}}px;height:{{item.height}}px"
+      x="{{item.x}}" y="{{item.y}}" direction="{{direction}}" scale="{{true}}"
+      scale-min="{{1}}" scale-max="{{maxScale}}" scale-value="{{scale}}"
+      animation="{{false}}" bindscale="scaleChanged">
+      <image class="photo" src="{{item.src}}" mode="aspectFit" aria-label="{{photo.title}}"
+        data-serial="{{item.serial}}" binderror="imageError"/>
+    </movable-view>
+  </movable-area>
+  <view wx:else class="missing">
+    <text>{{photo ? '照片加载失败' : '未找到这张照片'}}</text>
+    <button wx:if="{{photo}}" id="retry" bindtap="retry">重新加载</button>
+    <button wx:else bindtap="back">返回导览</button>
+  </view>
+
+  <block wx:if="{{!hiddenControls}}">
+    <view class="top" style="padding-top:{{barTop}}px">
+      <view class="nav" style="height:{{barHeight}}px">
+        <button id="back" class="circle back" bindtap="back" aria-label="返回"><view class="arrow left"/></button>
+        <view wx:if="{{photo}}" class="count">{{index + 1}}<text> / {{count}}</text></view>
+      </view>
+    </view>
+    <view wx:if="{{photo}}" class="bottom">
+      <view class="caption">
+        <view class="details">
+          <view class="photo-title">{{photo.title}}</view>
+          <view class="credit">
+            <text wx:if="{{photo.author}}">摄影 {{photo.author}}</text>
+            <text wx:if="{{photo.year}}"> · {{photo.year}}</text>
+            <text wx:if="{{photo.license}}"> · {{photo.license}}</text>
+            <text wx:if="{{preview}}" class="preview"> · 预览图</text>
+          </view>
+        </view>
+        <view wx:if="{{count > 1}}" class="paging">
+          <button id="prev" class="circle" bindtap="previous" aria-label="上一幅"><view class="arrow left"/></button>
+          <button id="next" class="circle" bindtap="next" aria-label="下一幅"><view class="arrow right"/></button>
+        </view>
+      </view>
+      <view wx:if="{{frames.length}}" class="tools">
+        <view class="zoom">
+          <button id="zoomOut" class="step" bindtap="zoomOut" disabled="{{percent <= 100}}" aria-label="缩小">−</button>
+          <text class="percent">{{percent}}%</text>
+          <button id="zoomIn" class="step" bindtap="zoomIn" disabled="{{percent >= maxScale * 100}}" aria-label="放大">+</button>
+        </view>
+        <button wx:if="{{fillScale > 1.01}}" id="fit" class="tool fit" bindtap="fit">{{fitHeight ? '适高' : '适宽'}}</button>
+        <button id="reset" class="tool" bindtap="reset">还原</button>
+      </view>
+      <view wx:if="{{frames.length}}" class="hint">
+        {{percent <= 100 ? '双指缩放' : direction === 'horizontal' ? '左右拖动' : direction === 'vertical' ? '上下拖动' : '拖动查看'}} · 轻触画面隐藏工具
+      </view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,134 @@
+<view class="page schedule">
+  <view wx:if="{{!ready}}" class="card center empty">
+    <view class="sub">{{error || '正在同步课表…'}}</view>
+    <button wx:if="{{error}}" class="secondary" bindtap="refresh">重试</button>
+  </view>
+  <view wx:elif="{{!verified}}" class="card center empty">
+    <view class="section-title">认证后查看班级课表</view>
+    <view class="sub">通过校园认证后，管理员可为你分班。你也可以添加自己的课程和考试。</view>
+    <button class="primary" bindtap="verify">查看校园认证</button>
+  </view>
+  <block wx:else>
+    <view class="between topline">
+      <picker wx:if="{{admin}}" class="flex1" range="{{classOptions}}" value="{{classIndex}}" bindchange="classChange">
+        <view class="school cut">{{classOptions[classIndex]}}　⌄</view>
+      </picker>
+      <view wx:else class="school cut flex1">{{className || '我的安排 · 暂未分班'}}</view>
+      <button class="link sync" bindtap="refresh" disabled="{{busy}}">{{busy?'同步中…':'刷新课表'}}</button>
+    </view>
+    <view wx:if="{{next}}" class="hero {{next.exam?'test':''}}" data-id="{{next.id}}" data-start="{{next.start}}" bindtap="open" hover-class="pressed">
+      <view class="between"><view class="row"><view class="now"></view>{{next.progress}} · {{next.exam?'考试':'课程'}}</view><view>{{next.dayLabel}}</view></view>
+      <view class="subject cut">{{next.title}}</view>
+      <view class="hero-info cut">{{next.time}}　{{next.place}}</view>
+    </view>
+    <view wx:else class="hero quiet">
+      <view class="subject">暂无待办课程或考试</view>
+      <view class="hero-info">{{admin?'在电脑后台分班排课，在这里切换班级预览。':className?'本班新安排会在刷新后显示。':'管理员分班后自动同步，也可以先添加个人安排。'}}</view>
+    </view>
+    <view class="tabs row">
+      <button wx:for="{{tabs}}" wx:key="id" class="tab {{tab===item.id?'on':''}}" data-tab="{{item.id}}" bindtap="switchTab">{{item.name}}<text wx:if="{{item.id==='exams' && examCount}}"> {{examCount}}</text></button>
+    </view>
+    <block wx:if="{{tab==='week'}}">
+      <view class="card calendar">
+        <view class="between">
+          <button class="step" aria-label="上一周" data-step="-1" bindtap="shift">‹</button>
+          <picker mode="date" start="2000-01-01" end="2099-12-31" value="{{anchor}}" bindchange="jump">
+            <view class="range">{{week.range}} <text>⌄</text></view>
+          </picker>
+          <button class="step" aria-label="下一周" data-step="1" bindtap="shift">›</button>
+        </view>
+        <view class="between strip">
+          <button wx:for="{{week.days}}" wx:key="day" class="day {{item.today?'today':''}} {{selected===item.day?'chosen':''}}" data-day="{{item.day}}" bindtap="chooseDay">
+            <view class="weekday">{{item.today?'今':item.weekday}}</view><view class="number">{{item.number}}</view>
+            <view class="dot {{item.count?'filled':''}} {{item.exam?'orange':''}}"></view>
+          </button>
+        </view>
+        <view class="between week-summary">
+          <view>本周 {{week.courses}} 节课 · {{week.exams}} 场考试</view>
+          <button wx:if="{{selected}}" class="link" data-day="{{selected}}" bindtap="chooseDay">显示整周</button>
+          <button wx:else class="link" data-step="0" bindtap="shift">回到本周</button>
+        </view>
+      </view>
+      <view wx:for="{{week.groups}}" wx:key="day" wx:for-item="group">
+        <view class="group-title">{{group.text}}<text wx:if="{{group.today}}">今天</text></view>
+        <view class="card lessons">
+          <view class="lesson row" wx:for="{{group.rows}}" wx:key="id" bindtap="open" data-id="{{item.id}}" data-start="{{item.start}}" hover-class="pressed">
+            <view class="slot"><view>{{item.startLabel}}</view><text>{{item.endLabel}}</text></view>
+            <view class="flex1 line {{item.exam?'warm':''}}">
+              <view class="row"><view class="medium cut">{{item.title}}</view><text wx:if="{{item.exam}}" class="kind">考试</text></view>
+              <view class="muted cut">{{item.place}}{{item.teacher?' · '+item.teacher:''}}</view>
+              <view class="notice-mark" wx:if="{{item.notify}}">微信提醒 · {{item.notify}}</view>
+              <view class="warning" wx:if="{{item.overlap}}">{{item.overlap}}</view>
+            </view>
+            <view class="source">{{item.source}} ›</view>
+          </view>
+        </view>
+      </view>
+      <view class="empty center" wx:if="{{!week.groups.length}}">
+        <view class="medium">{{selected?'当日没有安排':'本周没有安排'}}</view>
+        <view class="sub">{{count?'切换日期或打开「全部安排」查看其他时间。':'班级安排将在管理员发布后显示。'}}</view>
+      </view>
+    </block>
+    <block wx:elif="{{tab==='exams'}}">
+      <view class="between exams-head"><view class="medium">{{history?'已结束':'待考'}} · {{exams.length}} 场</view>
+        <button class="link" wx:if="{{pastCount || history}}" bindtap="togglePast">{{history?'返回待考':'历史考试 '+pastCount}}</button>
+      </view>
+      <view class="card examcard" wx:for="{{exams}}" wx:key="id" bindtap="open" data-id="{{item.id}}" hover-class="pressed">
+        <view class="between"><text class="countdown">{{item.countdown}}</text><view class="source">{{item.source}}考试 ›</view></view>
+        <view class="subject">{{item.title}}</view>
+        <view class="muted">{{item.dayLabel}}　{{item.time}}</view>
+        <view class="muted place">{{item.place}}</view>
+        <view class="notice-mark" wx:if="{{item.notify}}">微信提醒 · {{item.notify}}</view>
+        <view wx:if="{{item.overlap}}" class="warning">{{item.overlap}}</view>
+      </view>
+      <view class="empty center" wx:if="{{!exams.length}}"><view class="medium">暂无{{history?'历史':'待考'}}安排</view><view class="sub">添加考试后，可以查看倒计时和考前清单。</view></view>
+    </block>
+    <block wx:else>
+      <input class="field search" placeholder="搜索名称、地点、老师或备注" value="{{keyword}}" bindinput="search"/>
+      <view class="card lessons" wx:if="{{all.length}}">
+        <view wx:for="{{all}}" wx:key="id" class="lesson row" bindtap="open" data-id="{{item.id}}" data-start="{{item.start}}" hover-class="pressed">
+          <view class="flex1 line {{item.exam?'warm':''}}"><view class="medium cut">{{item.title}}</view>
+            <view class="muted cut">{{item.dayLabel}}　{{item.time}}</view><view class="muted cut">{{item.frequency}} · {{item.place}}</view></view>
+          <view class="source">{{item.source}}{{item.exam?'考试':'课程'}} ›</view>
+        </view>
+      </view>
+      <view wx:else class="empty center sub">{{keyword?'没有匹配的安排':'暂无课程与考试'}}</view>
+    </block>
+    <view class="footnote center">北京时间 · {{showReminders?'点开课程或考试可订阅本次微信提醒':'下拉可同步调课信息'}}</view>
+    <view class="footbar" wx:if="{{!focus}}">
+      <view wx:if="{{preview}}" class="center sub">班级预览 · 请在电脑后台管理排课</view>
+      <button wx:else class="primary add" bindtap="add">＋ 添加个人{{tab==='exams'?'考试':'安排'}}</button>
+    </view>
+    <view class="mask" wx:if="{{focus}}" bindtap="close" catchtouchmove="noop"></view>
+    <scroll-view wx:if="{{focus}}" scroll-y class="sheet">
+      <view class="inside">
+        <view class="between"><text class="tag">{{focus.source}}{{focus.exam?'考试':'课程'}}</text><button class="close" bindtap="close" aria-label="关闭">×</button></view>
+        <view class="title">{{focus.title}}</view>
+        <view class="lineitem">{{focus.dayLabel}}　{{focus.time}}</view>
+        <view class="lineitem">{{focus.place}}{{focus.teacher?'　'+focus.teacher:''}}</view>
+        <view class="lineitem" wx:if="{{focus.repeat}}">{{focus.frequency}}</view>
+        <view class="lineitem" wx:if="{{focus.audience}}">适用班级　{{focus.audience}}</view>
+        <view class="note" wx:if="{{focus.note}}">{{focus.note}}</view>
+        <view class="warning" wx:if="{{focus.overlap}}">{{focus.overlap}}</view>
+        <view class="notice-panel" wx:if="{{reminder}}">
+          <view class="between">
+            <view class="notice-heading">微信提醒</view>
+            <text class="notice-badge" wx:if="{{reminder.badge}}">{{reminder.badge}}</text>
+          </view>
+          <view class="notice-time">{{reminder.when}} · {{reminder.label}}</view>
+          <view class="notice-help">{{reminder.message}}</view>
+          <button wx:if="{{reminder.action}}" class="notice-button {{reminder.action==='subscribe'?'subscribe':''}}" disabled="{{busy}}" bindtap="changeReminder">{{busy?'处理中…':reminder.button}}</button>
+        </view>
+        <block wx:if="{{focus.exam && !preview && !focus.ended}}">
+          <view class="group-title">考前清单 <text>仅保存在本机</text></view>
+          <view wx:for="{{prep}}" wx:key="id" class="check row {{item.done?'done':''}}" data-id="{{item.id}}" bindtap="toggleCheck"><view>{{item.done?'✓':''}}</view>{{item.name}}</view>
+        </block>
+        <view class="actions row" wx:if="{{focus.scope==='personal'}}">
+          <button class="remove" disabled="{{busy}}" bindtap="remove">删除</button>
+          <button class="primary" disabled="{{busy}}" bindtap="edit">{{focus.repeat?'编辑整组课程':'编辑个人安排'}}</button>
+        </view>
+        <view wx:else class="sub footnote">班级安排由管理员统一维护，时间或地点有误请联系管理员。</view>
+      </view>
+    </scroll-view>
+  </block>
+</view>

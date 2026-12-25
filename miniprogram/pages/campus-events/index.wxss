@@ -1,0 +1,28 @@
+@import "../campus-common.wxss";
+.events .banner { background:linear-gradient(120deg,#e6edff,#cddfff); color:#1c3470; }
+.events .banner .sub { color:#536b9e; }
+.events .art { transform:rotate(6deg); border:8rpx solid #fff; border-radius:24rpx; width:276rpx; height:176rpx; right:20rpx; top:36rpx; }
+.events .chosen::after, .track view, .rank.active { background:#3659ed; }
+.events .pill, .events .choice .selected { color:#3555d5; background:#ecf1ff; }
+.events .card.event-summary { padding:0; overflow:hidden; }
+.cover { width:100%; height:390rpx; }
+.form .cover { border-radius:18rpx; margin-bottom:15rpx; }
+.inner { padding:30rpx; }
+.detail-title { margin-top:16rpx; }
+.track { height:11rpx; background:#eef2fc; border-radius:7rpx; margin:15rpx 0; overflow:hidden; }
+.track view { height:100%; border-radius:7rpx; }
+.code { margin-top:20rpx; }
+.code input { text-transform:uppercase; }
+.events .code .mini { margin-left:18rpx; min-height:82rpx; }
+.ranks { margin:24rpx 0; }
+.rank { width:18%; text-align:center; line-height:74rpx; background:#f1f4fa; border-radius:16rpx; color:#566782; }
+.rank.active { color:#fff; }
+.thumbnail { width:218rpx; height:146rpx; border-radius:18rpx; margin-right:22rpx; }
+.listing .divider .pill { margin-right:16rpx; }
+.listing .divider > .row:first-child { flex:1; min-width:0; }
+.listing .divider > .row:last-child { flex-shrink:0; }
+.listing .divider .row .muted { max-width:200rpx; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.events .listing .info { font-size:25rpx; margin-top:9rpx; }
+.events .schedule-note { margin:0 6rpx 20rpx; line-height:1.5; }
+.events .actions .mini { min-height:80rpx; }
+.events .actions .tiny { margin-right:8rpx; }

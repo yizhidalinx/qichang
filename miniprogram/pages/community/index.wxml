@@ -1,0 +1,22 @@
+<view class="page community">
+  <view class="between banner">
+    <view><view class="title">一起做公益</view><view class="sub">准备物资，登记发放与结余</view></view>
+    <image src="/assets/scene-public.png"/>
+  </view>
+  <view class="qc-links">
+    <navigator url="/pages/assistant/index?scene=public"><image src="/assets/sparkles.png"/>志愿助手</navigator>
+    <navigator url="/pages/member/index">会员中心 ›</navigator>
+  </view>
+  <view class="section-title">选择服务场景</view>
+  <view class="options">
+    <button wx:for="{{programs}}" wx:key="id" data-id="{{item.id}}" class="{{selected.id===item.id?'on':''}}" bindtap="choose">{{item.title}}</button>
+  </view>
+  <view class="card">
+    <view class="sub">{{selected.tagline}}</view>
+    <view class="between item" wx:for="{{selected.items}}" wx:key="name">
+      <view>{{item.name}}<view class="sub">{{item.group}}</view></view><text>× {{item.qty}}</text>
+    </view>
+    <button class="primary" bindtap="prepare">核对并创建清单</button>
+  </view>
+  <view class="sub foot">这是本机准备清单。创建后可调整数量，不会提交志愿活动报名。</view>
+</view>
